@@ -1,0 +1,49 @@
+{
+  "account": "ACC-015",
+  "ticket": "Orders with discounts are rejected, all others work. Seems like a bug in your API.",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "invalid_payload",
+        "status": "confirmed",
+        "why": "ticket mentions 'discount'"
+      }
+    ],
+    "root_cause": "invalid_payload",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'discount'",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "invalid_payload",
+            "status": "confirmed",
+            "why": "ticket mentions 'discount'"
+          }
+        ],
+        "root_cause": "invalid_payload",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'discount'",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

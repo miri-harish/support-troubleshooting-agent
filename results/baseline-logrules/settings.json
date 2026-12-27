@@ -1,0 +1,6 @@
+{
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "kb": false
+}

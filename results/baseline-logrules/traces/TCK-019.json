@@ -1,0 +1,61 @@
+{
+  "account": "ACC-019",
+  "ticket": "Around 30 orders from yesterday morning never arrived. Our key and code are unchanged.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "confirmed",
+        "why": "worker error: database connection lost"
+      }
+    ],
+    "root_cause": "platform_incident",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-1901"
+    ],
+    "summary": "worker error: database connection lost",
+    "fix": "See product documentation.",
+    "escalate": true,
+    "escalation_note": "worker error: database connection lost"
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-019"
+      },
+      "result": "{\"id\": \"LOG-1901\", \"time\": \"2026-12-14T08:12:00Z\", \"account\": \"ACC-019\", \"level\": \"ERROR\", \"component\": \"order-sync\", \"message\": \"worker error: database connection lost\"}\n{\"id\": \"LOG-1902\", \"time\": \"2026-12-14T09:15:00Z\", \"account\": \"ACC-019\", \"level\": \"INFO\", \"component\": \"order-sync\", \"message\": \"sync resumed\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "confirmed",
+            "why": "worker error: database connection lost"
+          }
+        ],
+        "root_cause": "platform_incident",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-1901"
+        ],
+        "summary": "worker error: database connection lost",
+        "fix": "See product documentation.",
+        "escalate": true,
+        "escalation_note": "worker error: database connection lost"
+      },
+      "problems": []
+    }
+  ]
+}

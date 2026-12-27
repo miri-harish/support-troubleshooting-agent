@@ -1,0 +1,61 @@
+{
+  "account": "ACC-009",
+  "ticket": "We stopped receiving webhooks after our site redesign. Did you change something?",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_url_wrong",
+        "status": "confirmed",
+        "why": "delivery to HOOK-901 failed: 404 not found"
+      }
+    ],
+    "root_cause": "webhook_url_wrong",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-901"
+    ],
+    "summary": "delivery to HOOK-901 failed: 404 not found",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-009"
+      },
+      "result": "{\"id\": \"LOG-901\", \"time\": \"2026-12-12T08:00:00Z\", \"account\": \"ACC-009\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-901 failed: 404 not found\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_url_wrong",
+            "status": "confirmed",
+            "why": "delivery to HOOK-901 failed: 404 not found"
+          }
+        ],
+        "root_cause": "webhook_url_wrong",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-901"
+        ],
+        "summary": "delivery to HOOK-901 failed: 404 not found",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

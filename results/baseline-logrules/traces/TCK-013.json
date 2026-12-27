@@ -1,0 +1,61 @@
+{
+  "account": "ACC-013",
+  "ticket": "Webhook calls fail on our side with 'bad signature'. Is your API key wrong?",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_secret_mismatch",
+        "status": "confirmed",
+        "why": "delivery to HOOK-1301 failed: 400 body='bad signature'"
+      }
+    ],
+    "root_cause": "webhook_secret_mismatch",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-1301"
+    ],
+    "summary": "delivery to HOOK-1301 failed: 400 body='bad signature'",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-013"
+      },
+      "result": "{\"id\": \"LOG-1301\", \"time\": \"2026-12-13T09:05:00Z\", \"account\": \"ACC-013\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1301 failed: 400 body='bad signature'\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "confirmed",
+            "why": "delivery to HOOK-1301 failed: 400 body='bad signature'"
+          }
+        ],
+        "root_cause": "webhook_secret_mismatch",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-1301"
+        ],
+        "summary": "delivery to HOOK-1301 failed: 400 body='bad signature'",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "account": "ACC-019",
+  "ticket": "Around 30 orders from yesterday morning never arrived. Our key and code are unchanged.",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "expired_api_key",
+        "status": "confirmed",
+        "why": "ticket mentions 'key'"
+      }
+    ],
+    "root_cause": "expired_api_key",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'key'",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "expired_api_key",
+            "status": "confirmed",
+            "why": "ticket mentions 'key'"
+          }
+        ],
+        "root_cause": "expired_api_key",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'key'",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

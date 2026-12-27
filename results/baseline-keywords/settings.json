@@ -1,0 +1,6 @@
+{
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "kb": false
+}

@@ -1,0 +1,42 @@
+# Runs the AI evaluation and commits the results. Needs the repository secret GEMINI_API_KEY.
+# If the free quota runs out, start it again: finished tickets are kept.
+name: evaluate
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        type: choice
+        options: [v1, v2]
+        default: v2
+      checker:
+        description: Evidence checker
+        type: choice
+        options: ["on", "off"]
+        default: "on"
+permissions:
+  contents: write
+concurrency: evaluate
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PROMPT: ${{ inputs.prompt }}
+      CHECKER: ${{ inputs.checker }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Run evaluation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          flag=""; [ "$CHECKER" = "off" ] && flag="--no-verify"
+          python -m supportagent eval --provider gemini --prompt "$PROMPT" $flag --out "results/gemini-$PROMPT-checker-$CHECKER"
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet || (git commit -m "Add evaluation results: prompt $PROMPT, checker $CHECKER" && git pull --rebase && git push)

@@ -1,0 +1,49 @@
+{
+  "account": "ACC-020",
+  "ticket": "Webhooks came very late on the 13th evening. Probably our server was slow, can you confirm?",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_url_wrong",
+        "status": "confirmed",
+        "why": "ticket mentions 'webhook'"
+      }
+    ],
+    "root_cause": "webhook_url_wrong",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'webhook'",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_url_wrong",
+            "status": "confirmed",
+            "why": "ticket mentions 'webhook'"
+          }
+        ],
+        "root_cause": "webhook_url_wrong",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'webhook'",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

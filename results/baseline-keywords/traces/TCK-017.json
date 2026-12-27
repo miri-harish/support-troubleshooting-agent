@@ -1,0 +1,49 @@
+{
+  "account": "ACC-017",
+  "ticket": "Stock for the blue quilt never changes even though sync says success.",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "duplicate_sku",
+        "status": "confirmed",
+        "why": "ticket mentions 'stock'"
+      }
+    ],
+    "root_cause": "duplicate_sku",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'stock'",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "duplicate_sku",
+            "status": "confirmed",
+            "why": "ticket mentions 'stock'"
+          }
+        ],
+        "root_cause": "duplicate_sku",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'stock'",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

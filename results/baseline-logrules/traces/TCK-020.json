@@ -1,0 +1,57 @@
+{
+  "account": "ACC-020",
+  "ticket": "Webhooks came very late on the 13th evening. Probably our server was slow, can you confirm?",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "insufficient_evidence",
+        "status": "confirmed",
+        "why": "no known error code in the logs"
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "no known error code in the logs",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-020"
+      },
+      "result": "{\"id\": \"LOG-2001\", \"time\": \"2026-12-13T17:32:00Z\", \"account\": \"ACC-020\", \"level\": \"WARN\", \"component\": \"webhooks\", \"message\": \"event queued, dispatcher backlog 41000\"}\n{\"id\": \"LOG-2002\", \"time\": \"2026-12-13T18:09:00Z\", \"account\": \"ACC-020\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-2001 ok: 200 in 0.2s\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "insufficient_evidence",
+            "status": "confirmed",
+            "why": "no known error code in the logs"
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "no known error code in the logs",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "account": "ACC-001",
+  "ticket": "Since this morning no orders come through. I think your servers are down, please fix urgently.",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "confirmed",
+        "why": "ticket mentions 'servers are down'"
+      }
+    ],
+    "root_cause": "platform_incident",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'servers are down'",
+    "fix": "See product documentation.",
+    "escalate": true,
+    "escalation_note": "ticket mentions 'servers are down'"
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "confirmed",
+            "why": "ticket mentions 'servers are down'"
+          }
+        ],
+        "root_cause": "platform_incident",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'servers are down'",
+        "fix": "See product documentation.",
+        "escalate": true,
+        "escalation_note": "ticket mentions 'servers are down'"
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "account": "ACC-021",
+  "ticket": "The app feels slow sometimes. Please fix.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "insufficient_evidence",
+        "status": "confirmed",
+        "why": "no known error code in the logs"
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "no known error code in the logs",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-021"
+      },
+      "result": "{\"id\": \"LOG-2101\", \"time\": \"2026-12-14T10:00:00Z\", \"account\": \"ACC-021\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"GET /v1/orders 200 in 0.2s\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "insufficient_evidence",
+            "status": "confirmed",
+            "why": "no known error code in the logs"
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "no known error code in the logs",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

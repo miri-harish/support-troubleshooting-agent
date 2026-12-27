@@ -1,0 +1,61 @@
+{
+  "account": "ACC-007",
+  "ticket": "New orders stopped syncing on the 13th. The API key is fine, I checked.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "plan_limit_reached",
+        "status": "confirmed",
+        "why": "POST /v1/orders 402 order not accepted"
+      }
+    ],
+    "root_cause": "plan_limit_reached",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-701"
+    ],
+    "summary": "POST /v1/orders 402 order not accepted",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-007"
+      },
+      "result": "{\"id\": \"LOG-701\", \"time\": \"2026-12-13T14:22:00Z\", \"account\": \"ACC-007\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 402 order not accepted\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "plan_limit_reached",
+            "status": "confirmed",
+            "why": "POST /v1/orders 402 order not accepted"
+          }
+        ],
+        "root_cause": "plan_limit_reached",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-701"
+        ],
+        "summary": "POST /v1/orders 402 order not accepted",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

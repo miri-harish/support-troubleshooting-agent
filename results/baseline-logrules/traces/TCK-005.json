@@ -1,0 +1,61 @@
+{
+  "account": "ACC-005",
+  "ticket": "About half of our orders are missing at peak time. Looks like data loss on your side.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "confirmed",
+        "why": "POST /v1/orders 429 too many requests"
+      }
+    ],
+    "root_cause": "rate_limited",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-501"
+    ],
+    "summary": "POST /v1/orders 429 too many requests",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-005"
+      },
+      "result": "{\"id\": \"LOG-501\", \"time\": \"2026-12-14T19:01:00Z\", \"account\": \"ACC-005\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 429 too many requests\"}\n{\"id\": \"LOG-502\", \"time\": \"2026-12-14T19:01:02Z\", \"account\": \"ACC-005\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 429 too many requests\"}\n{\"id\": \"LOG-503\", \"time\": \"2026-12-14T19:09:00Z\", \"account\": \"ACC-005\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "confirmed",
+            "why": "POST /v1/orders 429 too many requests"
+          }
+        ],
+        "root_cause": "rate_limited",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-501"
+        ],
+        "summary": "POST /v1/orders 429 too many requests",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

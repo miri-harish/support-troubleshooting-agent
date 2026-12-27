@@ -1,0 +1,49 @@
+{
+  "account": "ACC-005",
+  "ticket": "About half of our orders are missing at peak time. Looks like data loss on your side.",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "confirmed",
+        "why": "ticket mentions 'your side'"
+      }
+    ],
+    "root_cause": "platform_incident",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'your side'",
+    "fix": "See product documentation.",
+    "escalate": true,
+    "escalation_note": "ticket mentions 'your side'"
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "confirmed",
+            "why": "ticket mentions 'your side'"
+          }
+        ],
+        "root_cause": "platform_incident",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'your side'",
+        "fix": "See product documentation.",
+        "escalate": true,
+        "escalation_note": "ticket mentions 'your side'"
+      },
+      "problems": []
+    }
+  ]
+}

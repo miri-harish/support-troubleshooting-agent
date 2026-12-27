@@ -1,0 +1,57 @@
+{
+  "account": "ACC-017",
+  "ticket": "Stock for the blue quilt never changes even though sync says success.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "insufficient_evidence",
+        "status": "confirmed",
+        "why": "no known error code in the logs"
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "no known error code in the logs",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-017"
+      },
+      "result": "{\"id\": \"LOG-1701\", \"time\": \"2026-12-15T05:00:00Z\", \"account\": \"ACC-017\", \"level\": \"INFO\", \"component\": \"stock-sync\", \"message\": \"sku=QLT-BLUE updated product=PRD-1701 ok\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "insufficient_evidence",
+            "status": "confirmed",
+            "why": "no known error code in the logs"
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "no known error code in the logs",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

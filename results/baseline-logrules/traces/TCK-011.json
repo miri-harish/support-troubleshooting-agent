@@ -1,0 +1,61 @@
+{
+  "account": "ACC-011",
+  "ticket": "Webhooks arrive two or three times for the same order. Your system is sending duplicates.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "confirmed",
+        "why": "delivery to HOOK-1101 timed out after 10s, will retry"
+      }
+    ],
+    "root_cause": "webhook_endpoint_slow",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-1101"
+    ],
+    "summary": "delivery to HOOK-1101 timed out after 10s, will retry",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-011"
+      },
+      "result": "{\"id\": \"LOG-1101\", \"time\": \"2026-12-15T07:30:10Z\", \"account\": \"ACC-011\", \"level\": \"WARN\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1101 timed out after 10s, will retry\"}\n{\"id\": \"LOG-1102\", \"time\": \"2026-12-15T07:31:10Z\", \"account\": \"ACC-011\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"retry 1 to HOOK-1101 ok: 200 in 9.4s\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "confirmed",
+            "why": "delivery to HOOK-1101 timed out after 10s, will retry"
+          }
+        ],
+        "root_cause": "webhook_endpoint_slow",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-1101"
+        ],
+        "summary": "delivery to HOOK-1101 timed out after 10s, will retry",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

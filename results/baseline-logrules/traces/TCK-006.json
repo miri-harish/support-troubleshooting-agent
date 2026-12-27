@@ -1,0 +1,61 @@
+{
+  "account": "ACC-006",
+  "ticket": "Nightly stock job times out after a few minutes. It worked before we added 9,000 products.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "confirmed",
+        "why": "PATCH /v1/products 429 retry-after=30 (x412)"
+      }
+    ],
+    "root_cause": "rate_limited",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-602"
+    ],
+    "summary": "PATCH /v1/products 429 retry-after=30 (x412)",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-006"
+      },
+      "result": "{\"id\": \"LOG-601\", \"time\": \"2026-12-15T01:00:00Z\", \"account\": \"ACC-006\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"PATCH /v1/products batch started\"}\n{\"id\": \"LOG-602\", \"time\": \"2026-12-15T01:00:41Z\", \"account\": \"ACC-006\", \"level\": \"WARN\", \"component\": \"api\", \"message\": \"PATCH /v1/products 429 retry-after=30 (x412)\"}\n{\"id\": \"LOG-603\", \"time\": \"2026-12-15T01:20:00Z\", \"account\": \"ACC-006\", \"level\": \"ERROR\", \"component\": \"client\", \"message\": \"job aborted by client: deadline exceeded\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "confirmed",
+            "why": "PATCH /v1/products 429 retry-after=30 (x412)"
+          }
+        ],
+        "root_cause": "rate_limited",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-602"
+        ],
+        "summary": "PATCH /v1/products 429 retry-after=30 (x412)",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

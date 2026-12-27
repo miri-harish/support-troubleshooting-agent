@@ -1,0 +1,57 @@
+{
+  "account": "ACC-023",
+  "ticket": "Webhooks failed last month for a day, what was the reason?",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "insufficient_evidence",
+        "status": "confirmed",
+        "why": "no known error code in the logs"
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "no known error code in the logs",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-023"
+      },
+      "result": "{\"id\": \"LOG-2301\", \"time\": \"2026-12-15T08:00:00Z\", \"account\": \"ACC-023\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-2301 ok: 200\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "insufficient_evidence",
+            "status": "confirmed",
+            "why": "no known error code in the logs"
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "no known error code in the logs",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

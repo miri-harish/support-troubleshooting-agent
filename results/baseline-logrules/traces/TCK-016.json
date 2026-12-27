@@ -1,0 +1,61 @@
+{
+  "account": "ACC-016",
+  "ticket": "After our app release some orders are dropped. We suspect rate limiting because volume is high.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "invalid_payload",
+        "status": "confirmed",
+        "why": "POST /v1/orders 422 field=currency is required"
+      }
+    ],
+    "root_cause": "invalid_payload",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-1602"
+    ],
+    "summary": "POST /v1/orders 422 field=currency is required",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-016"
+      },
+      "result": "{\"id\": \"LOG-1601\", \"time\": \"2026-12-14T12:00:00Z\", \"account\": \"ACC-016\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201\"}\n{\"id\": \"LOG-1602\", \"time\": \"2026-12-14T12:30:00Z\", \"account\": \"ACC-016\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=currency is required\"}\n{\"id\": \"LOG-1603\", \"time\": \"2026-12-14T12:31:00Z\", \"account\": \"ACC-016\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=currency is required\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "invalid_payload",
+            "status": "confirmed",
+            "why": "POST /v1/orders 422 field=currency is required"
+          }
+        ],
+        "root_cause": "invalid_payload",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-1602"
+        ],
+        "summary": "POST /v1/orders 422 field=currency is required",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

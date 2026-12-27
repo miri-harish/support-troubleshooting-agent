@@ -1,0 +1,49 @@
+{
+  "account": "ACC-016",
+  "ticket": "After our app release some orders are dropped. We suspect rate limiting because volume is high.",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "confirmed",
+        "why": "ticket mentions 'rate limit'"
+      }
+    ],
+    "root_cause": "rate_limited",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'rate limit'",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "confirmed",
+            "why": "ticket mentions 'rate limit'"
+          }
+        ],
+        "root_cause": "rate_limited",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'rate limit'",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

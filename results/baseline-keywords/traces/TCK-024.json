@@ -1,0 +1,49 @@
+{
+  "account": "ACC-024",
+  "ticket": "Our totals don't match our accounting tool. It must be the time zone.",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "timezone_misconfigured",
+        "status": "confirmed",
+        "why": "ticket mentions 'time zone'"
+      }
+    ],
+    "root_cause": "timezone_misconfigured",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'time zone'",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "timezone_misconfigured",
+            "status": "confirmed",
+            "why": "ticket mentions 'time zone'"
+          }
+        ],
+        "root_cause": "timezone_misconfigured",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'time zone'",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "account": "ACC-001",
+  "ticket": "Since this morning no orders come through. I think your servers are down, please fix urgently.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "expired_api_key",
+        "status": "confirmed",
+        "why": "POST /v1/orders 401 key rejected"
+      }
+    ],
+    "root_cause": "expired_api_key",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-101"
+    ],
+    "summary": "POST /v1/orders 401 key rejected",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-001"
+      },
+      "result": "{\"id\": \"LOG-101\", \"time\": \"2026-12-15T06:02:11Z\", \"account\": \"ACC-001\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 401 key rejected\"}\n{\"id\": \"LOG-102\", \"time\": \"2026-12-15T06:07:11Z\", \"account\": \"ACC-001\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 401 key rejected\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "expired_api_key",
+            "status": "confirmed",
+            "why": "POST /v1/orders 401 key rejected"
+          }
+        ],
+        "root_cause": "expired_api_key",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-101"
+        ],
+        "summary": "POST /v1/orders 401 key rejected",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}
