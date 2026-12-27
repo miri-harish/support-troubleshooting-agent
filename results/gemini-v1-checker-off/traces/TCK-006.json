@@ -1,0 +1,95 @@
+{
+  "account": "ACC-006",
+  "ticket": "Nightly stock job times out after a few minutes. It worked before we added 9,000 products.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "confirmed",
+        "why": "The logs show the nightly job hitting HTTP 429 rate limit responses (LOG-602) because updating a large batch of 9,000 products exceeds the plan limit of 300 requests per minute (LIM-2). This causes the client job to time out (LOG-603)."
+      },
+      {
+        "cause": "plan_limit_reached",
+        "status": "rejected",
+        "why": "The issue is requests per minute, not the monthly order quota."
+      },
+      {
+        "cause": "insufficient_evidence",
+        "status": "rejected",
+        "why": "Clear evidence in the logs and plan limits points to rate limiting."
+      }
+    ],
+    "root_cause": "rate_limited",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-601",
+      "LOG-602",
+      "LOG-603",
+      "LIM-2"
+    ],
+    "summary": "The customer's nightly stock update job attempts to update 9,000 products too quickly, exceeding the Growth plan's 300 requests-per-minute limit. This triggers 429 rate limit errors and causes the job to time out.",
+    "fix": "The customer should adjust their client script to batch requests, implement proper backoff and retry logic, or upgrade their plan to allow a higher request rate.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-006"
+      },
+      "result": "{\"id\": \"LOG-601\", \"time\": \"2026-12-15T01:00:00Z\", \"account\": \"ACC-006\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"PATCH /v1/products batch started\"}\n{\"id\": \"LOG-602\", \"time\": \"2026-12-15T01:00:41Z\", \"account\": \"ACC-006\", \"level\": \"WARN\", \"component\": \"api\", \"message\": \"PATCH /v1/products 429 retry-after=30 (x412)\"}\n{\"id\": \"LOG-603\", \"time\": \"2026-12-15T01:20:00Z\", \"account\": \"ACC-006\", \"level\": \"ERROR\", \"component\": \"client\", \"message\": \"job aborted by client: deadline exceeded\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM plan_limits WHERE plan = (SELECT plan FROM accounts WHERE id = 'ACC-006')"
+      },
+      "result": "{\"id\": \"LIM-2\", \"plan\": \"growth\", \"requests_per_minute\": 300, \"orders_per_month\": 10000}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "confirmed",
+            "why": "The logs show the nightly job hitting HTTP 429 rate limit responses (LOG-602) because updating a large batch of 9,000 products exceeds the plan limit of 300 requests per minute (LIM-2). This causes the client job to time out (LOG-603)."
+          },
+          {
+            "cause": "plan_limit_reached",
+            "status": "rejected",
+            "why": "The issue is requests per minute, not the monthly order quota."
+          },
+          {
+            "cause": "insufficient_evidence",
+            "status": "rejected",
+            "why": "Clear evidence in the logs and plan limits points to rate limiting."
+          }
+        ],
+        "root_cause": "rate_limited",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-601",
+          "LOG-602",
+          "LOG-603",
+          "LIM-2"
+        ],
+        "summary": "The customer's nightly stock update job attempts to update 9,000 products too quickly, exceeding the Growth plan's 300 requests-per-minute limit. This triggers 429 rate limit errors and causes the job to time out.",
+        "fix": "The customer should adjust their client script to batch requests, implement proper backoff and retry logic, or upgrade their plan to allow a higher request rate.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}
