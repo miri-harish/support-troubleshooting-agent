@@ -1,0 +1,49 @@
+{
+  "account": "ACC-026",
+  "ticket": "We rotated the signing secret last week and now webhooks fail. Please reset the secret.",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_url_wrong",
+        "status": "confirmed",
+        "why": "ticket mentions 'webhook'"
+      }
+    ],
+    "root_cause": "webhook_url_wrong",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'webhook'",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_url_wrong",
+            "status": "confirmed",
+            "why": "ticket mentions 'webhook'"
+          }
+        ],
+        "root_cause": "webhook_url_wrong",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'webhook'",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

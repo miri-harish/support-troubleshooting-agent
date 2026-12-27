@@ -4,7 +4,7 @@ import re
 import pytest
 
 from supportagent import evaluate
-from supportagent.agent import build_system, check_diagnosis, investigate, parse_action, render
+from supportagent.agent import build_system, check_evidence, check_format, investigate, parse_action, render
 from supportagent.causes import CAUSES
 from supportagent.knowledge import KnowledgeBase
 from supportagent.providers import Gemini, KeywordBaseline, LogRuleBaseline, ProviderError
@@ -44,7 +44,7 @@ KEYS = tool("run_sql", query="SELECT * FROM api_keys WHERE account_id='ACC-001'"
 
 def test_cases_are_consistent():
     w = World()
-    assert len({c["id"] for c in CASES}) == len(CASES) == 24
+    assert len({c["id"] for c in CASES}) == len(CASES) == 36
     for c in CASES:
         assert c["cause"] in CAUSES
         assert bool(c["key_evidence"]) == (c["cause"] != "insufficient_evidence")
@@ -84,28 +84,34 @@ def test_id_smuggled_through_sql_literal_is_rejected(box):
 
 
 def test_other_customers_data_is_rejected(box):
-    probs = check_diagnosis(final(evidence=["KEY-201"]), "ACC-001", {"KEY-201"}, box.world.owner)
+    probs = check_evidence(final(evidence=["KEY-201"]), "ACC-001", {"KEY-201"}, box.world.owner)
     assert any("another customer" in p for p in probs)
 
 
 def test_docs_alone_do_not_prove_a_cause(box):
-    assert check_diagnosis(final(evidence=["DOC-1"]), "ACC-001", {"DOC-1"}, box.world.owner)
+    assert check_evidence(final(evidence=["DOC-1"]), "ACC-001", {"DOC-1"}, box.world.owner)
 
 
 @pytest.mark.parametrize("bad", [final(cause="gremlins"), final(cause=["x"]), final(confidence="high"),
                                  final(fix=""), final(escalate="no")])
-def test_malformed_diagnosis_is_reported(box, bad):
-    assert check_diagnosis(bad, "ACC-001", {"KEY-101"}, box.world.owner)
+def test_malformed_diagnosis_is_reported(bad):
+    assert check_format(bad)
 
 
-def test_evidence_as_string_is_reported(box):
+def test_evidence_as_string_is_reported():
     d = {**final(), "evidence": "KEY-101"}
-    assert "evidence must be a list of IDs" in check_diagnosis(d, "ACC-001", {"KEY-101"}, box.world.owner)
+    assert "evidence must be a list of IDs" in check_format(d)
 
 
 def test_invalid_json_gets_a_second_chance(box):
     r = investigate("t", "ACC-001", Script("I think it is the key", KEYS, final()), box)
     assert r["diagnosis"]["root_cause"] == "expired_api_key"
+
+
+def test_incomplete_answer_is_repaired_even_without_the_evidence_check(box):
+    broken = {"action": "final", "summary": "quota used up"}  # seen in a real Gemini run
+    r = investigate("t", "ACC-001", Script(broken, final(evidence=[])), box, verify=False)
+    assert r["diagnosis"]["root_cause"] == "expired_api_key" and r["rejections"] == 1
 
 
 def test_step_limit(box):
@@ -121,7 +127,7 @@ def test_parse_code_fence():
                                "WITH x AS (SELECT 1) DELETE FROM accounts", "SELECT nope FROM accounts"])
 def test_unsafe_or_broken_sql_is_refused(box, q):
     assert box.call("run_sql", {"query": q}).startswith("ERROR")
-    assert box.world.db.execute("SELECT count(*) FROM accounts").fetchone()[0] == 24
+    assert box.world.db.execute("SELECT count(*) FROM accounts").fetchone()[0] == 36
 
 
 def test_runaway_sql_is_stopped(box):
@@ -157,10 +163,10 @@ def test_eval_resumes_after_provider_failure(tmp_path):
                 raise ProviderError("quota")
             return super().next_action(s, m)
     rows, failed = evaluate.run(Flaky(), tmp_path / "r", log=lambda *_: None)
-    assert len(rows) == 23 and len(failed) == 1
+    assert len(rows) == 35 and len(failed) == 1
     assert "Incomplete" in (tmp_path / "r/report.md").read_text()
     rows, failed = evaluate.run(Flaky(), tmp_path / "r", log=lambda *_: None)
-    assert len(rows) == 24 and not failed
+    assert len(rows) == 36 and not failed
     with pytest.raises(ValueError):
         evaluate.run(Flaky(), tmp_path / "r", prompt="v1", log=lambda *_: None)
 
@@ -169,7 +175,7 @@ def test_compare(tmp_path):
     for p in (KeywordBaseline(), LogRuleBaseline()):
         evaluate.run(p, tmp_path / p.name, verify=False, log=lambda *_: None)
     out = evaluate.compare([tmp_path / "baseline-keywords", tmp_path / "baseline-log-rules"])
-    assert "24 tickets" in out and re.search(r"Correct root cause \| \d+/24", out)
+    assert "36 tickets" in out and re.search(r"Correct root cause \| \d+/36", out)
 
 
 def test_gemini_needs_key(monkeypatch):

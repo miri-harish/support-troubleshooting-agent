@@ -1,0 +1,49 @@
+{
+  "account": "ACC-035",
+  "ticket": "Test events arrive but production gets nothing. The production URL must be wrong.",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "insufficient_evidence",
+        "status": "confirmed",
+        "why": "no keyword matched"
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "no keyword matched",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "insufficient_evidence",
+            "status": "confirmed",
+            "why": "no keyword matched"
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "no keyword matched",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

@@ -85,7 +85,7 @@ def write_report(out, settings, rows, failed):
              f"knowledge base {'on' if settings['kb'] else 'off'}. Simulated tickets.", ""]
     if failed:
         lines += [f"**Incomplete:** {len(failed)} tickets did not run ({', '.join(failed)}). Run the command again.", ""]
-    groups = [("all", rows)] + [(s, [r for r in rows if r["split"] == s]) for s in ("dev", "test")]
+    groups = [("all", rows)] + [(s, [r for r in rows if r["split"] == s]) for s in ("dev", "test", "hard")]
     groups = [(g, r) for g, r in groups if r]
     lines += ["| Metric | " + " | ".join(g for g, _ in groups) + " |", "|---|" + "---|" * len(groups)]
     sums = [summarize(r) for _, r in groups]

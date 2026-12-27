@@ -1,0 +1,49 @@
+{
+  "account": "ACC-025",
+  "ticket": "Orders failed yesterday morning during your outage and they still fail today. When is the incident over?",
+  "provider": "baseline-keywords",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "confirmed",
+        "why": "ticket mentions 'incident'"
+      }
+    ],
+    "root_cause": "platform_incident",
+    "confidence": 0.5,
+    "evidence": [],
+    "summary": "ticket mentions 'incident'",
+    "fix": "See product documentation.",
+    "escalate": true,
+    "escalation_note": "ticket mentions 'incident'"
+  },
+  "rejections": 0,
+  "steps": 1,
+  "trace": [
+    {
+      "step": 1,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "confirmed",
+            "why": "ticket mentions 'incident'"
+          }
+        ],
+        "root_cause": "platform_incident",
+        "confidence": 0.5,
+        "evidence": [],
+        "summary": "ticket mentions 'incident'",
+        "fix": "See product documentation.",
+        "escalate": true,
+        "escalation_note": "ticket mentions 'incident'"
+      },
+      "problems": []
+    }
+  ]
+}

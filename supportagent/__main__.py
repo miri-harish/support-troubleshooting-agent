@@ -33,7 +33,7 @@ def main(argv=None):
     s.add_argument("--save", help="write the full trace to this JSON file")
     e = sub.add_parser("eval", help="grade the agent on all tickets")
     e.add_argument("--out", required=True)
-    e.add_argument("--split", choices=["all", "dev", "test"], default="all")
+    e.add_argument("--split", choices=["all", "dev", "test", "hard"], default="all")
     for q in (s, e):
         q.add_argument("--provider", choices=["gemini", "keywords", "logrules"], default="gemini")
         q.add_argument("--model")

@@ -1,0 +1,61 @@
+{
+  "account": "ACC-027",
+  "ticket": "We get 'too many requests' and since then no new orders go through. Raise our request limit please.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "confirmed",
+        "why": "POST /v1/orders 429 retry-after=5"
+      }
+    ],
+    "root_cause": "rate_limited",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-2701"
+    ],
+    "summary": "POST /v1/orders 429 retry-after=5",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-027"
+      },
+      "result": "{\"id\": \"LOG-2701\", \"time\": \"2026-12-12T18:00:00Z\", \"account\": \"ACC-027\", \"level\": \"WARN\", \"component\": \"api\", \"message\": \"POST /v1/orders 429 retry-after=5\"}\n{\"id\": \"LOG-2702\", \"time\": \"2026-12-12T18:00:06Z\", \"account\": \"ACC-027\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201\"}\n{\"id\": \"LOG-2703\", \"time\": \"2026-12-14T09:00:00Z\", \"account\": \"ACC-027\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 402 order not accepted\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "confirmed",
+            "why": "POST /v1/orders 429 retry-after=5"
+          }
+        ],
+        "root_cause": "rate_limited",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-2701"
+        ],
+        "summary": "POST /v1/orders 429 retry-after=5",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

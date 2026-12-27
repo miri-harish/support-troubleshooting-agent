@@ -1,0 +1,61 @@
+{
+  "account": "ACC-036",
+  "ticket": "Orders from yesterday around 08:45 UTC are missing. We had a validation bug the day before, so it is probably us.",
+  "provider": "baseline-log-rules",
+  "prompt": "v2",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "invalid_payload",
+        "status": "confirmed",
+        "why": "POST /v1/orders 422 field=email is invalid"
+      }
+    ],
+    "root_cause": "invalid_payload",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-3601"
+    ],
+    "summary": "POST /v1/orders 422 field=email is invalid",
+    "fix": "See product documentation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-036"
+      },
+      "result": "{\"id\": \"LOG-3601\", \"time\": \"2026-12-13T11:00:00Z\", \"account\": \"ACC-036\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=email is invalid\"}\n{\"id\": \"LOG-3602\", \"time\": \"2026-12-14T08:44:00Z\", \"account\": \"ACC-036\", \"level\": \"ERROR\", \"component\": \"order-sync\", \"message\": \"worker error: database connection lost\"}\n{\"id\": \"LOG-3603\", \"time\": \"2026-12-14T10:00:00Z\", \"account\": \"ACC-036\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201\"}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "invalid_payload",
+            "status": "confirmed",
+            "why": "POST /v1/orders 422 field=email is invalid"
+          }
+        ],
+        "root_cause": "invalid_payload",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-3601"
+        ],
+        "summary": "POST /v1/orders 422 field=email is invalid",
+        "fix": "See product documentation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

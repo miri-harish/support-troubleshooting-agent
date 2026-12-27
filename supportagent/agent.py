@@ -49,8 +49,8 @@ def parse_action(text):
     return obj
 
 
-def check_diagnosis(d, account, seen, owner):
-    """Return a list of problems. This is code, not AI: it does not trust the model's word."""
+def check_format(d):
+    """Problems with the shape of the answer. Always checked, so every run can be graded."""
     problems = []
     cause = d.get("root_cause")
     if not isinstance(cause, str) or cause not in CAUSES:
@@ -65,9 +65,14 @@ def check_diagnosis(d, account, seen, owner):
         problems.append("escalate must be true or false")
     evidence = d.get("evidence")
     if not isinstance(evidence, list) or not all(isinstance(e, str) for e in evidence):
-        return problems + ["evidence must be a list of IDs"]
-    records = 0
-    for e in evidence:
+        problems.append("evidence must be a list of IDs")
+    return problems
+
+
+def check_evidence(d, account, seen, owner):
+    """Problems with the proof. This is code, not AI: it does not trust the model's word."""
+    problems, records = [], 0
+    for e in d["evidence"]:
         if e not in seen:
             problems.append(f"{e} never appeared in your tool results")
         elif e.startswith(("DOC-", "KB-")):
@@ -78,7 +83,7 @@ def check_diagnosis(d, account, seen, owner):
             problems.append(f"{e} belongs to another customer")
         elif not e.startswith("LIM-"):
             records += 1
-    if cause != "insufficient_evidence" and not records:
+    if d["root_cause"] != "insufficient_evidence" and not records:
         problems.append("no record from this account or an incident supports the root cause")
     return problems
 
@@ -104,7 +109,9 @@ def investigate(ticket, account, provider, toolbox, prompt="v2", verify=True, ma
             trace.append({"step": step, "tool": act.get("tool"), "args": act.get("args", {}), "result": result})
             messages.append({"role": "user", "text": f"Tool result:\n{result}"})
             continue
-        problems = check_diagnosis(act, account, seen, toolbox.world.owner) if verify else []
+        problems = check_format(act)
+        if verify and not problems:
+            problems = check_evidence(act, account, seen, toolbox.world.owner)
         trace.append({"step": step, "final": act, "problems": problems})
         if not problems:
             answer = act
