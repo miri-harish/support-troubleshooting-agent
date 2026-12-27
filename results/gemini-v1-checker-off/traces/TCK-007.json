@@ -1,0 +1,111 @@
+{
+  "account": "ACC-007",
+  "ticket": "New orders stopped syncing on the 13th. The API key is fine, I checked.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "plan_limit_reached",
+        "status": "confirmed",
+        "why": "The account reached its monthly order quota of 1000 orders for December as shown in usage_monthly and plan_limits, resulting in a 402 error on order creation."
+      },
+      {
+        "cause": "expired_api_key",
+        "status": "rejected",
+        "why": "Logs show 402 errors due to payment/quota issues, not authentication failures."
+      },
+      {
+        "cause": "rate_limited",
+        "status": "rejected",
+        "why": "Peak requests per minute are well below the limit."
+      }
+    ],
+    "root_cause": "plan_limit_reached",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-701",
+      "USE-701",
+      "LIM-1",
+      "ACC-007"
+    ],
+    "summary": "Account ACC-007 has reached its monthly order quota of 1,000 orders on their Starter plan, resulting in order syncs failing with a 402 error since December 13th.",
+    "fix": "Upgrade the account's plan to Growth or Scale to increase the monthly order limit.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 5,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-007"
+      },
+      "result": "{\"id\": \"LOG-701\", \"time\": \"2026-12-13T14:22:00Z\", \"account\": \"ACC-007\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 402 order not accepted\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM usage_monthly WHERE account_id = 'ACC-007'"
+      },
+      "result": "{\"id\": \"USE-701\", \"account_id\": \"ACC-007\", \"month\": \"2026-12\", \"orders\": 1000, \"peak_requests_per_minute\": 20}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM plan_limits"
+      },
+      "result": "{\"id\": \"LIM-1\", \"plan\": \"starter\", \"requests_per_minute\": 60, \"orders_per_month\": 1000}\n{\"id\": \"LIM-2\", \"plan\": \"growth\", \"requests_per_minute\": 300, \"orders_per_month\": 10000}\n{\"id\": \"LIM-3\", \"plan\": \"scale\", \"requests_per_minute\": 1200, \"orders_per_month\": 100000}"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM accounts WHERE id = 'ACC-007'"
+      },
+      "result": "{\"id\": \"ACC-007\", \"name\": \"Grove Garden\", \"plan\": \"starter\", \"timezone\": \"UTC\", \"country\": \"GB\"}"
+    },
+    {
+      "step": 5,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "plan_limit_reached",
+            "status": "confirmed",
+            "why": "The account reached its monthly order quota of 1000 orders for December as shown in usage_monthly and plan_limits, resulting in a 402 error on order creation."
+          },
+          {
+            "cause": "expired_api_key",
+            "status": "rejected",
+            "why": "Logs show 402 errors due to payment/quota issues, not authentication failures."
+          },
+          {
+            "cause": "rate_limited",
+            "status": "rejected",
+            "why": "Peak requests per minute are well below the limit."
+          }
+        ],
+        "root_cause": "plan_limit_reached",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-701",
+          "USE-701",
+          "LIM-1",
+          "ACC-007"
+        ],
+        "summary": "Account ACC-007 has reached its monthly order quota of 1,000 orders on their Starter plan, resulting in order syncs failing with a 402 error since December 13th.",
+        "fix": "Upgrade the account's plan to Growth or Scale to increase the monthly order limit.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

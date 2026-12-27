@@ -1,0 +1,83 @@
+{
+  "account": "ACC-031",
+  "ticket": "Stock of our mugs is not updated. I think we have a duplicate SKU.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "duplicate_sku",
+        "status": "rejected",
+        "why": "The SKUs are MUG-01 and MUG-1, which are distinct."
+      },
+      {
+        "cause": "invalid_payload",
+        "status": "confirmed",
+        "why": "Logs show PATCH /v1/products/PRD-3102 returned 422 because stock was sent as a string 'nine' instead of an integer."
+      }
+    ],
+    "root_cause": "invalid_payload",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-3101",
+      "PRD-3101",
+      "PRD-3102"
+    ],
+    "summary": "The stock update failed because the customer sent an invalid payload with a string value for the stock field instead of an integer.",
+    "fix": "Instruct the customer to ensure that the stock field in their API request payload is sent as an integer.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-031"
+      },
+      "result": "{\"id\": \"LOG-3101\", \"time\": \"2026-12-15T06:00:00Z\", \"account\": \"ACC-031\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"PATCH /v1/products/PRD-3102 422 field=stock must be an integer, got 'nine'\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, sku, title, stock FROM products WHERE account_id = 'ACC-031'"
+      },
+      "result": "{\"id\": \"PRD-3101\", \"account_id\": \"ACC-031\", \"sku\": \"MUG-01\", \"title\": \"Mug white\", \"stock\": 5}\n{\"id\": \"PRD-3102\", \"account_id\": \"ACC-031\", \"sku\": \"MUG-1\", \"title\": \"Mug black\", \"stock\": 9}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "duplicate_sku",
+            "status": "rejected",
+            "why": "The SKUs are MUG-01 and MUG-1, which are distinct."
+          },
+          {
+            "cause": "invalid_payload",
+            "status": "confirmed",
+            "why": "Logs show PATCH /v1/products/PRD-3102 returned 422 because stock was sent as a string 'nine' instead of an integer."
+          }
+        ],
+        "root_cause": "invalid_payload",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-3101",
+          "PRD-3101",
+          "PRD-3102"
+        ],
+        "summary": "The stock update failed because the customer sent an invalid payload with a string value for the stock field instead of an integer.",
+        "fix": "Instruct the customer to ensure that the stock field in their API request payload is sent as an integer.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

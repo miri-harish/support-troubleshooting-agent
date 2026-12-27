@@ -1,0 +1,135 @@
+{
+  "account": "ACC-021",
+  "ticket": "The app feels slow sometimes. Please fix.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "insufficient_evidence",
+        "status": "confirmed",
+        "why": "Logs show normal API response times (0.2s), no errors or warnings, and usage is well within limits. There is no evidence of actual slowness or a specific underlying issue."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "No platform incidents or errors were found in the logs."
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-2101"
+    ],
+    "summary": "The customer reported that the app feels slow sometimes, but system logs show normal response times and no errors or warnings.",
+    "fix": "Ask the customer for specific timestamps, endpoints, or examples where they experienced slowness so we can investigate further.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 10,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-021"
+      },
+      "result": "{\"id\": \"LOG-2101\", \"time\": \"2026-12-14T10:00:00Z\", \"account\": \"ACC-021\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"GET /v1/orders 200 in 0.2s\"}"
+    },
+    {
+      "step": 2,
+      "tool": "search_past_cases",
+      "args": {
+        "query": "app feels slow"
+      },
+      "result": "no similar solved case"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-021'"
+      },
+      "result": "{\"id\": \"HOOK-2101\", \"account_id\": \"ACC-021\", \"url\": \"https://hooks.umber.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}"
+    },
+    {
+      "step": 5,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, name, plan, timezone, country FROM accounts WHERE id = 'ACC-021'"
+      },
+      "result": "{\"id\": \"ACC-021\", \"name\": \"Umber Umbrellas\", \"plan\": \"growth\", \"timezone\": \"UTC\", \"country\": \"GB\"}"
+    },
+    {
+      "step": 6,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, month, orders, peak_requests_per_minute FROM usage_monthly WHERE account_id = 'ACC-021'"
+      },
+      "result": "{\"id\": \"USE-2101\", \"account_id\": \"ACC-021\", \"month\": \"2026-12\", \"orders\": 400, \"peak_requests_per_minute\": 20}"
+    },
+    {
+      "step": 7,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, status, expires_at, scopes FROM api_keys WHERE account_id = 'ACC-021'"
+      },
+      "result": "{\"id\": \"KEY-2101\", \"account_id\": \"ACC-021\", \"status\": \"active\", \"expires_at\": \"2027-06-01\", \"scopes\": \"orders:read orders:write products:write\"}"
+    },
+    {
+      "step": 8,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-021",
+        "level": "WARN"
+      },
+      "result": "no matching log lines"
+    },
+    {
+      "step": 9,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-021",
+        "level": "ERROR"
+      },
+      "result": "no matching log lines"
+    },
+    {
+      "step": 10,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "insufficient_evidence",
+            "status": "confirmed",
+            "why": "Logs show normal API response times (0.2s), no errors or warnings, and usage is well within limits. There is no evidence of actual slowness or a specific underlying issue."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "No platform incidents or errors were found in the logs."
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-2101"
+        ],
+        "summary": "The customer reported that the app feels slow sometimes, but system logs show normal response times and no errors or warnings.",
+        "fix": "Ask the customer for specific timestamps, endpoints, or examples where they experienced slowness so we can investigate further.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "account": "ACC-033",
+  "ticket": "Webhooks fail since this morning. Is this your outage again?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "No platform incidents occurred today."
+      },
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "rejected",
+        "why": "Errors indicate a 500 server error from the endpoint rather than a timeout."
+      },
+      {
+        "cause": "invalid_payload",
+        "status": "confirmed",
+        "why": "The webhook endpoint is returning an HTTP 500 error, indicating the customer's server is failing to process the payload sent by ShopSync."
+      }
+    ],
+    "root_cause": "invalid_payload",
+    "confidence": 0.8,
+    "evidence": [
+      "LOG-3301",
+      "HOOK-3301"
+    ],
+    "summary": "Webhooks are failing because the customer's endpoint is returning 500 Internal Server Error when processing the webhook payloads sent by ShopSync.",
+    "fix": "The customer should check their server logs at https://ivory.example/hooks to see why their endpoint is throwing a 500 error upon receiving webhook payloads.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 8,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-033"
+      },
+      "result": "{\"id\": \"LOG-3301\", \"time\": \"2026-12-15T07:00:00Z\", \"account\": \"ACC-033\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-3301 failed: 500 from endpoint\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM webhooks WHERE account_id = 'ACC-033'"
+      },
+      "result": "{\"id\": \"HOOK-3301\", \"account_id\": \"ACC-033\", \"url\": \"https://ivory.example/hooks\", \"enabled\": 1, \"last_status\": \"500\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM incidents WHERE started_at >= '2026-12-15'"
+      },
+      "result": "0 rows"
+    },
+    {
+      "step": 4,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-033",
+        "contains": "timeout"
+      },
+      "result": "no matching log lines"
+    },
+    {
+      "step": 5,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-033",
+        "contains": "secret"
+      },
+      "result": "no matching log lines"
+    },
+    {
+      "step": 6,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-033",
+        "contains": "secret mismatch"
+      },
+      "result": "no matching log lines"
+    },
+    {
+      "step": 7,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-033",
+        "contains": "500"
+      },
+      "result": "{\"id\": \"LOG-3301\", \"time\": \"2026-12-15T07:00:00Z\", \"account\": \"ACC-033\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-3301 failed: 500 from endpoint\"}"
+    },
+    {
+      "step": 8,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "No platform incidents occurred today."
+          },
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "rejected",
+            "why": "Errors indicate a 500 server error from the endpoint rather than a timeout."
+          },
+          {
+            "cause": "invalid_payload",
+            "status": "confirmed",
+            "why": "The webhook endpoint is returning an HTTP 500 error, indicating the customer's server is failing to process the payload sent by ShopSync."
+          }
+        ],
+        "root_cause": "invalid_payload",
+        "confidence": 0.8,
+        "evidence": [
+          "LOG-3301",
+          "HOOK-3301"
+        ],
+        "summary": "Webhooks are failing because the customer's endpoint is returning 500 Internal Server Error when processing the webhook payloads sent by ShopSync.",
+        "fix": "The customer should check their server logs at https://ivory.example/hooks to see why their endpoint is throwing a 500 error upon receiving webhook payloads.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

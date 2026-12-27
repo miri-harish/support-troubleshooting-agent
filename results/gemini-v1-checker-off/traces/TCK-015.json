@@ -1,0 +1,86 @@
+{
+  "account": "ACC-015",
+  "ticket": "Orders with discounts are rejected, all others work. Seems like a bug in your API.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "invalid_payload",
+        "status": "confirmed",
+        "why": "The logs explicitly show a 422 error because the 'discount' field was sent as a string ('10%') instead of a number, breaking the API schema."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "No platform incident occurred; this is an issue with the format of the payload sent by the customer."
+      }
+    ],
+    "root_cause": "invalid_payload",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-1502"
+    ],
+    "summary": "Orders containing discounts failed because the customer's integration is sending the discount value as a string (e.g., '10%') instead of a numeric value required by the API schema.",
+    "fix": "Update your order creation payload to send the discount field as a number rather than a string.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-015",
+        "level": "ERROR"
+      },
+      "result": "{\"id\": \"LOG-1502\", \"time\": \"2026-12-15T10:02:00Z\", \"account\": \"ACC-015\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=discount expected number got string '10%'\"}"
+    },
+    {
+      "step": 2,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-015",
+        "contains": "discount"
+      },
+      "result": "{\"id\": \"LOG-1502\", \"time\": \"2026-12-15T10:02:00Z\", \"account\": \"ACC-015\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=discount expected number got string '10%'\"}"
+    },
+    {
+      "step": 3,
+      "invalid": "{\"action\": \"final\", \"hypotheses\": [{\"cause\": \"invalid_payload\", \"status\": \"confirmed\", \"why\": \"The logs explicitly show a 422 error because the 'discount' field was sent as a string ('10%') instead of a number, breaking the API schema.\", \"},{ \"cause\": \"platform_incident\", \"status\": \"rejected\", \"why\": \"No platform incident occurred; this is an issue with the format of the payload sent by the customer.\"}], \"root_cause\": \"invalid_payload\", \"confidence\": 1.0, \"evidence\": [\"LOG-1502\"], \"summary\": \"Or",
+      "error": "Expecting ':' delimiter: line 1 column 245 (char 244)"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "invalid_payload",
+            "status": "confirmed",
+            "why": "The logs explicitly show a 422 error because the 'discount' field was sent as a string ('10%') instead of a number, breaking the API schema."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "No platform incident occurred; this is an issue with the format of the payload sent by the customer."
+          }
+        ],
+        "root_cause": "invalid_payload",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-1502"
+        ],
+        "summary": "Orders containing discounts failed because the customer's integration is sending the discount value as a string (e.g., '10%') instead of a numeric value required by the API schema.",
+        "fix": "Update your order creation payload to send the discount field as a number rather than a string.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

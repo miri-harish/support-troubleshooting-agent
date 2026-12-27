@@ -1,0 +1,91 @@
+{
+  "account": "ACC-027",
+  "ticket": "We get 'too many requests' and since then no new orders go through. Raise our request limit please.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "rejected",
+        "why": "The logs show a single 429 error on Dec 12, but subsequent requests succeeded. The recent error on Dec 14 is a 402, not a 429."
+      },
+      {
+        "cause": "plan_limit_reached",
+        "status": "confirmed",
+        "why": "The usage monthly table shows 1000 orders for December, which matches the starter plan's monthly order limit of 1000. The API returned 402 'order not accepted' on Dec 14."
+      }
+    ],
+    "root_cause": "plan_limit_reached",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-2703",
+      "USE-2701",
+      "LIM-1"
+    ],
+    "summary": "The customer reached their monthly order quota of 1000 orders on the starter plan, resulting in 402 errors when trying to create new orders.",
+    "fix": "Upgrade the account to a higher plan with a larger monthly order limit.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-027"
+      },
+      "result": "{\"id\": \"LOG-2701\", \"time\": \"2026-12-12T18:00:00Z\", \"account\": \"ACC-027\", \"level\": \"WARN\", \"component\": \"api\", \"message\": \"POST /v1/orders 429 retry-after=5\"}\n{\"id\": \"LOG-2702\", \"time\": \"2026-12-12T18:00:06Z\", \"account\": \"ACC-027\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201\"}\n{\"id\": \"LOG-2703\", \"time\": \"2026-12-14T09:00:00Z\", \"account\": \"ACC-027\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 402 order not accepted\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, month, orders FROM usage_monthly WHERE account_id = 'ACC-027'"
+      },
+      "result": "{\"id\": \"USE-2701\", \"account_id\": \"ACC-027\", \"month\": \"2026-12\", \"orders\": 1000}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, plan, requests_per_minute, orders_per_month FROM plan_limits WHERE plan = (SELECT plan FROM accounts WHERE id = 'ACC-027')"
+      },
+      "result": "{\"id\": \"LIM-1\", \"plan\": \"starter\", \"requests_per_minute\": 60, \"orders_per_month\": 1000}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "rejected",
+            "why": "The logs show a single 429 error on Dec 12, but subsequent requests succeeded. The recent error on Dec 14 is a 402, not a 429."
+          },
+          {
+            "cause": "plan_limit_reached",
+            "status": "confirmed",
+            "why": "The usage monthly table shows 1000 orders for December, which matches the starter plan's monthly order limit of 1000. The API returned 402 'order not accepted' on Dec 14."
+          }
+        ],
+        "root_cause": "plan_limit_reached",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-2703",
+          "USE-2701",
+          "LIM-1"
+        ],
+        "summary": "The customer reached their monthly order quota of 1000 orders on the starter plan, resulting in 402 errors when trying to create new orders.",
+        "fix": "Upgrade the account to a higher plan with a larger monthly order limit.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

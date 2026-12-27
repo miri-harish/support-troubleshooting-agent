@@ -1,0 +1,79 @@
+{
+  "account": "ACC-004",
+  "ticket": "Order creation started failing after we moved to the new key yesterday.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "missing_scope",
+        "status": "confirmed",
+        "why": "The new API key KEY-402 only has 'orders:read' scope, but creating orders requires 'orders:write', as seen in the 403 Forbidden error log.",
+        "vulnerability": null
+      }
+    ],
+    "root_cause": "missing_scope",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-402",
+      "KEY-402"
+    ],
+    "summary": "The customer created a new API key (KEY-402) that is missing the required 'orders:write' permission scope for creating orders, resulting in 403 Forbidden errors.",
+    "fix": "Generate a new API key with both 'orders:read' and 'orders:write' scopes or update the existing key.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-004"
+      },
+      "result": "{\"id\": \"LOG-401\", \"time\": \"2026-12-14T10:55:00Z\", \"account\": \"ACC-004\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201 key=KEY-401\"}\n{\"id\": \"LOG-402\", \"time\": \"2026-12-14T11:05:00Z\", \"account\": \"ACC-004\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 403 forbidden key=KEY-402\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM api_keys WHERE account_id='ACC-004'"
+      },
+      "result": "{\"id\": \"KEY-401\", \"account_id\": \"ACC-004\", \"status\": \"active\", \"expires_at\": \"2026-12-31\", \"scopes\": \"orders:read orders:write\"}\n{\"id\": \"KEY-402\", \"account_id\": \"ACC-004\", \"status\": \"active\", \"expires_at\": \"2027-12-31\", \"scopes\": \"orders:read\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "missing_scope",
+            "status": "confirmed",
+            "why": "The new API key KEY-402 only has 'orders:read' scope, but creating orders requires 'orders:write', as seen in the 403 Forbidden error log.",
+            "vulnerability": null
+          }
+        ],
+        "root_cause": "missing_scope",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-402",
+          "KEY-402"
+        ],
+        "summary": "The customer created a new API key (KEY-402) that is missing the required 'orders:write' permission scope for creating orders, resulting in 403 Forbidden errors.",
+        "fix": "Generate a new API key with both 'orders:read' and 'orders:write' scopes or update the existing key.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

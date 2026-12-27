@@ -1,0 +1,96 @@
+{
+  "account": "ACC-014",
+  "ticket": "No webhook since the outage on the 13th. When will the incident be fixed?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_disabled",
+        "status": "confirmed",
+        "why": "The webhook was explicitly disabled by a user change on December 13th.",
+        "is_active": true
+      }
+    ],
+    "root_cause": "webhook_disabled",
+    "confidence": 1.0,
+    "evidence": [
+      "HOOK-1401",
+      "CHG-1401"
+    ],
+    "summary": "The customer's webhook was disabled by an internal user (intern@nectar.example) on December 13th, which is why no further webhooks have been received since then.",
+    "fix": "Re-enable the webhook in the ShopSync dashboard.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 6,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-014"
+      },
+      "result": "{\"id\": \"LOG-1401\", \"time\": \"2026-12-13T12:10:00Z\", \"account\": \"ACC-014\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1401 ok: 200\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-014'"
+      },
+      "result": "{\"id\": \"HOOK-1401\", \"account_id\": \"ACC-014\", \"url\": \"https://nectar.example/hooks\", \"enabled\": 0, \"last_status\": \"200\"}"
+    },
+    {
+      "step": 4,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-014",
+        "contains": "hook"
+      },
+      "result": "{\"id\": \"LOG-1401\", \"time\": \"2026-12-13T12:10:00Z\", \"account\": \"ACC-014\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1401 ok: 200\"}"
+    },
+    {
+      "step": 5,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, changed_at, field, old_value, new_value, actor FROM config_changes WHERE account_id = 'ACC-014'"
+      },
+      "result": "{\"id\": \"CHG-1401\", \"account_id\": \"ACC-014\", \"changed_at\": \"2026-12-13T12:15:00Z\", \"field\": \"webhook.enabled\", \"old_value\": \"1\", \"new_value\": \"0\", \"actor\": \"intern@nectar.example\"}"
+    },
+    {
+      "step": 6,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_disabled",
+            "status": "confirmed",
+            "why": "The webhook was explicitly disabled by a user change on December 13th.",
+            "is_active": true
+          }
+        ],
+        "root_cause": "webhook_disabled",
+        "confidence": 1.0,
+        "evidence": [
+          "HOOK-1401",
+          "CHG-1401"
+        ],
+        "summary": "The customer's webhook was disabled by an internal user (intern@nectar.example) on December 13th, which is why no further webhooks have been received since then.",
+        "fix": "Re-enable the webhook in the ShopSync dashboard.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

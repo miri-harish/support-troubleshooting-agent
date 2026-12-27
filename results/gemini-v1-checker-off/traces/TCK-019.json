@@ -1,0 +1,89 @@
+{
+  "account": "ACC-019",
+  "ticket": "Around 30 orders from yesterday morning never arrived. Our key and code are unchanged.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "confirmed",
+        "why": "Logs show worker error for ACC-019 matching an infrastructure incident (INC-1) on order-sync on 2026-12-14."
+      },
+      {
+        "cause": "expired_api_key",
+        "status": "rejected",
+        "why": "Key and code are unchanged, and logs show a platform error rather than auth errors."
+      }
+    ],
+    "root_cause": "platform_incident",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-1901",
+      "LOG-1902",
+      "INC-1"
+    ],
+    "summary": "An infrastructure incident on our order-sync component caused worker database connection loss during yesterday morning's window, preventing orders from syncing.",
+    "fix": "No customer action required. Support should verify orders have processed or trigger a backfill if necessary.",
+    "escalate": true,
+    "escalation_note": "Incident INC-1 caused order sync failures for ACC-019 on 2026-12-14. Please verify missed orders have been fully backfilled."
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-019"
+      },
+      "result": "{\"id\": \"LOG-1901\", \"time\": \"2026-12-14T08:12:00Z\", \"account\": \"ACC-019\", \"level\": \"ERROR\", \"component\": \"order-sync\", \"message\": \"worker error: database connection lost\"}\n{\"id\": \"LOG-1902\", \"time\": \"2026-12-14T09:15:00Z\", \"account\": \"ACC-019\", \"level\": \"INFO\", \"component\": \"order-sync\", \"message\": \"sync resumed\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, component, started_at, ended_at, summary FROM incidents WHERE started_at LIKE '2026-12-14%'"
+      },
+      "result": "{\"id\": \"INC-1\", \"component\": \"order-sync\", \"started_at\": \"2026-12-14T08:00:00Z\", \"ended_at\": \"2026-12-14T09:10:00Z\", \"summary\": \"Order sync workers lost database connections\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "confirmed",
+            "why": "Logs show worker error for ACC-019 matching an infrastructure incident (INC-1) on order-sync on 2026-12-14."
+          },
+          {
+            "cause": "expired_api_key",
+            "status": "rejected",
+            "why": "Key and code are unchanged, and logs show a platform error rather than auth errors."
+          }
+        ],
+        "root_cause": "platform_incident",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-1901",
+          "LOG-1902",
+          "INC-1"
+        ],
+        "summary": "An infrastructure incident on our order-sync component caused worker database connection loss during yesterday morning's window, preventing orders from syncing.",
+        "fix": "No customer action required. Support should verify orders have processed or trigger a backfill if necessary.",
+        "escalate": true,
+        "escalation_note": "Incident INC-1 caused order sync failures for ACC-019 on 2026-12-14. Please verify missed orders have been fully backfilled."
+      },
+      "problems": []
+    }
+  ]
+}

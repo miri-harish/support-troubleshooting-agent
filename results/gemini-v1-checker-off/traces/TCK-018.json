@@ -1,0 +1,73 @@
+{
+  "account": "ACC-018",
+  "ticket": "Daily sales report is wrong, evening orders appear on the next day. We are based in Mumbai.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "timezone_misconfigured",
+        "status": "confirmed",
+        "why": "The account is based in Mumbai (India) but their timezone is set to Asia/Tokyo in the account settings, causing daily reports to cut off at the wrong time and shift evening orders to the next day.",
+        "id": "ACC-018"
+      }
+    ],
+    "root_cause": "timezone_misconfigured",
+    "confidence": 1.0,
+    "evidence": [
+      "ACC-018",
+      "LOG-1801"
+    ],
+    "summary": "The customer's daily sales report is incorrect because their account timezone is configured as Asia/Tokyo instead of their actual location timezone (Asia/Kolkata / Mumbai), shifting reports and evening orders.",
+    "fix": "Update the account timezone in settings to Asia/Kolkata (Mumbai time).",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-018"
+      },
+      "result": "{\"id\": \"LOG-1801\", \"time\": \"2026-12-15T00:05:00Z\", \"account\": \"ACC-018\", \"level\": \"INFO\", \"component\": \"reports\", \"message\": \"daily report built tz=Asia/Tokyo\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM accounts WHERE id = 'ACC-018'"
+      },
+      "result": "{\"id\": \"ACC-018\", \"name\": \"River Rugs\", \"plan\": \"growth\", \"timezone\": \"Asia/Tokyo\", \"country\": \"IN\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "timezone_misconfigured",
+            "status": "confirmed",
+            "why": "The account is based in Mumbai (India) but their timezone is set to Asia/Tokyo in the account settings, causing daily reports to cut off at the wrong time and shift evening orders to the next day.",
+            "id": "ACC-018"
+          }
+        ],
+        "root_cause": "timezone_misconfigured",
+        "confidence": 1.0,
+        "evidence": [
+          "ACC-018",
+          "LOG-1801"
+        ],
+        "summary": "The customer's daily sales report is incorrect because their account timezone is configured as Asia/Tokyo instead of their actual location timezone (Asia/Kolkata / Mumbai), shifting reports and evening orders.",
+        "fix": "Update the account timezone in settings to Asia/Kolkata (Mumbai time).",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "account": "ACC-028",
+  "ticket": "Stock updates fail. I see an expired key in our dashboard, so please extend it.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "expired_api_key",
+        "status": "rejected",
+        "why": "The API key used in the logs (KEY-2802) is active and expires in 2027. KEY-2801 is expired, but not the one being used."
+      },
+      {
+        "cause": "missing_scope",
+        "status": "confirmed",
+        "why": "The logs show a 403 forbidden error when attempting PATCH /v1/products/12 using KEY-2802. Querying api_keys for KEY-2802 reveals its scopes are only 'orders:read orders:write', lacking the permission needed to write/update products."
+      },
+      {
+        "cause": "rate_limited",
+        "status": "rejected",
+        "why": "No rate limit errors in logs; requests return 403 forbidden."
+      }
+    ],
+    "root_cause": "missing_scope",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-2801",
+      "KEY-2802"
+    ],
+    "summary": "The customer is experiencing stock update failures because the active API key (KEY-2802) lacks the required product write permissions, having only order-related scopes.",
+    "fix": "The customer should generate a new API key with both product and order scopes or update the existing key's scopes.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-028"
+      },
+      "result": "{\"id\": \"LOG-2801\", \"time\": \"2026-12-15T08:00:00Z\", \"account\": \"ACC-028\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"PATCH /v1/products/12 403 forbidden key=KEY-2802\"}\n{\"id\": \"LOG-2802\", \"time\": \"2026-12-15T08:01:00Z\", \"account\": \"ACC-028\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"GET /v1/orders 200 key=KEY-2802\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, status, expires_at, scopes FROM api_keys WHERE account_id = 'ACC-028'"
+      },
+      "result": "{\"id\": \"KEY-2801\", \"account_id\": \"ACC-028\", \"status\": \"expired\", \"expires_at\": \"2026-11-30\", \"scopes\": \"orders:read products:write\"}\n{\"id\": \"KEY-2802\", \"account_id\": \"ACC-028\", \"status\": \"active\", \"expires_at\": \"2027-11-30\", \"scopes\": \"orders:read orders:write\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "expired_api_key",
+            "status": "rejected",
+            "why": "The API key used in the logs (KEY-2802) is active and expires in 2027. KEY-2801 is expired, but not the one being used."
+          },
+          {
+            "cause": "missing_scope",
+            "status": "confirmed",
+            "why": "The logs show a 403 forbidden error when attempting PATCH /v1/products/12 using KEY-2802. Querying api_keys for KEY-2802 reveals its scopes are only 'orders:read orders:write', lacking the permission needed to write/update products."
+          },
+          {
+            "cause": "rate_limited",
+            "status": "rejected",
+            "why": "No rate limit errors in logs; requests return 403 forbidden."
+          }
+        ],
+        "root_cause": "missing_scope",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-2801",
+          "KEY-2802"
+        ],
+        "summary": "The customer is experiencing stock update failures because the active API key (KEY-2802) lacks the required product write permissions, having only order-related scopes.",
+        "fix": "The customer should generate a new API key with both product and order scopes or update the existing key's scopes.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

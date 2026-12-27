@@ -1,0 +1,97 @@
+{
+  "account": "ACC-026",
+  "ticket": "We rotated the signing secret last week and now webhooks fail. Please reset the secret.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_secret_mismatch",
+        "status": "confirmed",
+        "why": "The customer rotated the signing secret on their side or our side, but webhook delivery is actually failing because the endpoint returns 404 not found, wait. Let's re-evaluate: the customer says 'We rotated the signing secret last week and now webhooks fail', but the log says '404 not found', which means the webhook URL itself points to the wrong place or the endpoint was removed. Wait, is it webhook_secret_mismatch or webhook_url_wrong? Let's check config_changes and webhooks. Wait, the webhook URL is https://basil.example/api/v1/hooks and returns 404. That indicates webhook_url_wrong.",
+        "error": null
+      }
+    ],
+    "root_cause": "webhook_url_wrong",
+    "confidence": 0.9,
+    "evidence": [
+      "LOG-2602",
+      "HOOK-2601",
+      "CHG-2601"
+    ],
+    "summary": "The customer stated they rotated their signing secret, but webhook deliveries are actually failing with a 404 Not Found error because the configured webhook URL is incorrect or no longer exists at that path.",
+    "fix": "Update the webhook URL in the ShopSync dashboard to the correct endpoint path where your application is currently listening.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 6,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-026"
+      },
+      "result": "{\"id\": \"LOG-2601\", \"time\": \"2026-12-12T10:00:00Z\", \"account\": \"ACC-026\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-2601 ok: 200\"}\n{\"id\": \"LOG-2602\", \"time\": \"2026-12-14T16:00:00Z\", \"account\": \"ACC-026\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-2601 failed: 404 not found\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-026'"
+      },
+      "result": "{\"id\": \"HOOK-2601\", \"account_id\": \"ACC-026\", \"url\": \"https://basil.example/api/v1/hooks\", \"enabled\": 1, \"last_status\": \"404\"}"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, changed_at, field, old_value, new_value, actor FROM config_changes WHERE account_id = 'ACC-026'"
+      },
+      "result": "{\"id\": \"CHG-2601\", \"account_id\": \"ACC-026\", \"changed_at\": \"2026-12-08T10:00:00Z\", \"field\": \"webhook.secret\", \"old_value\": \"***1d\", \"new_value\": \"***b2\", \"actor\": \"dev@basil.example\"}"
+    },
+    {
+      "step": 5,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-026'"
+      },
+      "result": "{\"id\": \"HOOK-2601\", \"account_id\": \"ACC-026\", \"url\": \"https://basil.example/api/v1/hooks\", \"enabled\": 1, \"last_status\": \"404\"}"
+    },
+    {
+      "step": 6,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "confirmed",
+            "why": "The customer rotated the signing secret on their side or our side, but webhook delivery is actually failing because the endpoint returns 404 not found, wait. Let's re-evaluate: the customer says 'We rotated the signing secret last week and now webhooks fail', but the log says '404 not found', which means the webhook URL itself points to the wrong place or the endpoint was removed. Wait, is it webhook_secret_mismatch or webhook_url_wrong? Let's check config_changes and webhooks. Wait, the webhook URL is https://basil.example/api/v1/hooks and returns 404. That indicates webhook_url_wrong.",
+            "error": null
+          }
+        ],
+        "root_cause": "webhook_url_wrong",
+        "confidence": 0.9,
+        "evidence": [
+          "LOG-2602",
+          "HOOK-2601",
+          "CHG-2601"
+        ],
+        "summary": "The customer stated they rotated their signing secret, but webhook deliveries are actually failing with a 404 Not Found error because the configured webhook URL is incorrect or no longer exists at that path.",
+        "fix": "Update the webhook URL in the ShopSync dashboard to the correct endpoint path where your application is currently listening.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

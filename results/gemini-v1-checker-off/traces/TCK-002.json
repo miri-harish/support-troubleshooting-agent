@@ -1,0 +1,78 @@
+{
+  "account": "ACC-002",
+  "ticket": "Our developer changed nothing but every API call fails. We were told we are being rate limited?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "expired_api_key",
+        "status": "confirmed",
+        "why": "The API key used by ACC-002 has been revoked/expired status as per KEY-201 and log LOG-202 shows 401 key rejected.",
+        "why_not": "Other causes do not match the 401 error or the revoked key state."
+      }
+    ],
+    "root_cause": "expired_api_key",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-202",
+      "KEY-201"
+    ],
+    "summary": "The customer's API call is failing with a 401 error because their API key was revoked.",
+    "fix": "The customer needs to generate a new API key in their ShopSync dashboard.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "invalid": "{\"action\": \"tool\", \"tool\": \"search_logs\", \"args\": {\"account\": \"ACC-002\"}}}",
+      "error": "Extra data: line 1 column 74 (char 73)"
+    },
+    {
+      "step": 2,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-002"
+      },
+      "result": "{\"id\": \"LOG-201\", \"time\": \"2026-12-12T10:00:00Z\", \"account\": \"ACC-002\", \"level\": \"WARN\", \"component\": \"api\", \"message\": \"GET /v1/orders 429 burst, retried ok\"}\n{\"id\": \"LOG-202\", \"time\": \"2026-12-14T15:41:00Z\", \"account\": \"ACC-002\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"GET /v1/orders 401 key rejected\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, status, expires_at, scopes FROM api_keys WHERE account_id = 'ACC-002'"
+      },
+      "result": "{\"id\": \"KEY-201\", \"account_id\": \"ACC-002\", \"status\": \"revoked\", \"expires_at\": \"2027-03-01\", \"scopes\": \"orders:read orders:write\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "expired_api_key",
+            "status": "confirmed",
+            "why": "The API key used by ACC-002 has been revoked/expired status as per KEY-201 and log LOG-202 shows 401 key rejected.",
+            "why_not": "Other causes do not match the 401 error or the revoked key state."
+          }
+        ],
+        "root_cause": "expired_api_key",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-202",
+          "KEY-201"
+        ],
+        "summary": "The customer's API call is failing with a 401 error because their API key was revoked.",
+        "fix": "The customer needs to generate a new API key in their ShopSync dashboard.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

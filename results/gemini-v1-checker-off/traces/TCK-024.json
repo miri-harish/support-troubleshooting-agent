@@ -1,0 +1,81 @@
+{
+  "account": "ACC-024",
+  "ticket": "Our totals don't match our accounting tool. It must be the time zone.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "timezone_misconfigured",
+        "status": "rejected",
+        "why": "The account timezone is set to Europe/London, which matches the timezone used when building the daily report (LOG-2401)."
+      },
+      {
+        "cause": "insufficient_evidence",
+        "status": "confirmed",
+        "why": "The customer suspects a timezone issue, but logs and account settings confirm the timezone is correctly set to Europe/London. There is insufficient error data or evidence to support any specific system failure."
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.8,
+    "evidence": [
+      "LOG-2401",
+      "ACC-024"
+    ],
+    "summary": "The customer believes their totals do not match due to a timezone issue. Investigation shows the account timezone is correctly configured as Europe/London and reports are built using this timezone. There is no evidence of an actual misconfiguration or system error.",
+    "fix": "Inform the customer that their timezone is correctly configured and ask them to provide specific discrepancies or order IDs for further investigation.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-024"
+      },
+      "result": "{\"id\": \"LOG-2401\", \"time\": \"2026-12-15T00:05:00Z\", \"account\": \"ACC-024\", \"level\": \"INFO\", \"component\": \"reports\", \"message\": \"daily report built tz=Europe/London\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM accounts WHERE id = 'ACC-024'"
+      },
+      "result": "{\"id\": \"ACC-024\", \"name\": \"Yarrow Yarns\", \"plan\": \"growth\", \"timezone\": \"Europe/London\", \"country\": \"GB\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "timezone_misconfigured",
+            "status": "rejected",
+            "why": "The account timezone is set to Europe/London, which matches the timezone used when building the daily report (LOG-2401)."
+          },
+          {
+            "cause": "insufficient_evidence",
+            "status": "confirmed",
+            "why": "The customer suspects a timezone issue, but logs and account settings confirm the timezone is correctly set to Europe/London. There is insufficient error data or evidence to support any specific system failure."
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.8,
+        "evidence": [
+          "LOG-2401",
+          "ACC-024"
+        ],
+        "summary": "The customer believes their totals do not match due to a timezone issue. Investigation shows the account timezone is correctly configured as Europe/London and reports are built using this timezone. There is no evidence of an actual misconfiguration or system error.",
+        "fix": "Inform the customer that their timezone is correctly configured and ask them to provide specific discrepancies or order IDs for further investigation.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

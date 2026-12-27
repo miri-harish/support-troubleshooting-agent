@@ -1,0 +1,88 @@
+{
+  "account": "ACC-036",
+  "ticket": "Orders from yesterday around 08:45 UTC are missing. We had a validation bug the day before, so it is probably us.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "confirmed",
+        "why": "An incident (INC-1) on the order-sync component occurred on 2026-12-14 from 08:00:00Z to 09:10:00Z, matching the exact time of the missing orders around 08:45 UTC, and logs confirmed database connection loss on the workers (LOG-3602)."
+      },
+      {
+        "cause": "invalid_payload",
+        "status": "rejected",
+        "why": "Although there was a validation error earlier on 2026-12-13 (LOG-3601), the missing orders at 08:45 UTC on 2026-12-14 directly coincide with a platform-side incident."
+      }
+    ],
+    "root_cause": "platform_incident",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-3602",
+      "INC-1"
+    ],
+    "summary": "Orders from yesterday around 08:45 UTC are missing due to a platform incident where order-sync workers lost database connections.",
+    "fix": "No customer action is needed. Engineering has resolved the incident, and missed orders should be reconciled or retried.",
+    "escalate": true,
+    "escalation_note": "Incident INC-1 caused order sync failures for ACC-036; verify data completeness and trigger replay if necessary."
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-036",
+        "level": "ERROR"
+      },
+      "result": "{\"id\": \"LOG-3601\", \"time\": \"2026-12-13T11:00:00Z\", \"account\": \"ACC-036\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=email is invalid\"}\n{\"id\": \"LOG-3602\", \"time\": \"2026-12-14T08:44:00Z\", \"account\": \"ACC-036\", \"level\": \"ERROR\", \"component\": \"order-sync\", \"message\": \"worker error: database connection lost\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, component, started_at, ended_at, summary FROM incidents WHERE started_at LIKE '2026-12-14%'"
+      },
+      "result": "{\"id\": \"INC-1\", \"component\": \"order-sync\", \"started_at\": \"2026-12-14T08:00:00Z\", \"ended_at\": \"2026-12-14T09:10:00Z\", \"summary\": \"Order sync workers lost database connections\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "confirmed",
+            "why": "An incident (INC-1) on the order-sync component occurred on 2026-12-14 from 08:00:00Z to 09:10:00Z, matching the exact time of the missing orders around 08:45 UTC, and logs confirmed database connection loss on the workers (LOG-3602)."
+          },
+          {
+            "cause": "invalid_payload",
+            "status": "rejected",
+            "why": "Although there was a validation error earlier on 2026-12-13 (LOG-3601), the missing orders at 08:45 UTC on 2026-12-14 directly coincide with a platform-side incident."
+          }
+        ],
+        "root_cause": "platform_incident",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-3602",
+          "INC-1"
+        ],
+        "summary": "Orders from yesterday around 08:45 UTC are missing due to a platform incident where order-sync workers lost database connections.",
+        "fix": "No customer action is needed. Engineering has resolved the incident, and missed orders should be reconciled or retried.",
+        "escalate": true,
+        "escalation_note": "Incident INC-1 caused order sync failures for ACC-036; verify data completeness and trigger replay if necessary."
+      },
+      "problems": []
+    }
+  ]
+}

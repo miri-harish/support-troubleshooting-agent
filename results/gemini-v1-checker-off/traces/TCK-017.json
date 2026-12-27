@@ -1,0 +1,75 @@
+{
+  "account": "ACC-017",
+  "ticket": "Stock for the blue quilt never changes even though sync says success.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "duplicate_sku",
+        "status": "confirmed",
+        "why": "Two products (PRD-1701 and PRD-1702) share the same SKU 'QLT-BLUE', causing stock updates to hit the wrong item.",
+        "root_cause": "duplicate_sku"
+      },
+      {
+        "cause": "insufficient_evidence",
+        "status": "rejected",
+        "why": "Database check successfully identified the conflicting SKUs."
+      }
+    ],
+    "root_cause": "duplicate_sku",
+    "confidence": 1.0,
+    "evidence": [
+      "PRD-1701",
+      "PRD-1702"
+    ],
+    "summary": "Stock updates for the blue quilt appear to fail because two different product records share the exact same SKU (QLT-BLUE). Updates are modifying the wrong product record.",
+    "fix": "Merge the duplicate products or update one of the SKUs so each product has a unique SKU.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 2,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM products WHERE account_id = 'ACC-017'"
+      },
+      "result": "{\"id\": \"PRD-1701\", \"account_id\": \"ACC-017\", \"sku\": \"QLT-BLUE\", \"title\": \"Blue quilt (2025)\", \"stock\": 0}\n{\"id\": \"PRD-1702\", \"account_id\": \"ACC-017\", \"sku\": \"QLT-BLUE\", \"title\": \"Blue quilt\", \"stock\": 14}\n{\"id\": \"PRD-1703\", \"account_id\": \"ACC-017\", \"sku\": \"QLT-RED\", \"title\": \"Red quilt\", \"stock\": 7}"
+    },
+    {
+      "step": 2,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "duplicate_sku",
+            "status": "confirmed",
+            "why": "Two products (PRD-1701 and PRD-1702) share the same SKU 'QLT-BLUE', causing stock updates to hit the wrong item.",
+            "root_cause": "duplicate_sku"
+          },
+          {
+            "cause": "insufficient_evidence",
+            "status": "rejected",
+            "why": "Database check successfully identified the conflicting SKUs."
+          }
+        ],
+        "root_cause": "duplicate_sku",
+        "confidence": 1.0,
+        "evidence": [
+          "PRD-1701",
+          "PRD-1702"
+        ],
+        "summary": "Stock updates for the blue quilt appear to fail because two different product records share the exact same SKU (QLT-BLUE). Updates are modifying the wrong product record.",
+        "fix": "Merge the duplicate products or update one of the SKUs so each product has a unique SKU.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

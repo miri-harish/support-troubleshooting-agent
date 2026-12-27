@@ -1,0 +1,91 @@
+{
+  "account": "ACC-010",
+  "ticket": "Your webhooks are not signed correctly, we get nothing in production.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_secret_mismatch",
+        "status": "open",
+        "why": "The customer mentions getting nothing in production or signature issues, but the logs and config show they changed their webhook URL to a staging endpoint and everything currently points to staging (HOOK-1001). However, the evidence is not strong enough to confirm secret mismatch or wrong URL definitively without more log data."
+      },
+      {
+        "cause": "insufficient_evidence",
+        "status": "confirmed",
+        "why": "The ticket complains about incorrect signatures and missing production webhooks, but the logs only show a successful delivery to a staging URL (HOOK-1001) and no signature errors are captured in the logs. We lack production log data or signature verification evidence."
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-1001",
+      "HOOK-1001",
+      "CHG-1001"
+    ],
+    "summary": "The customer reports signature issues and missing production webhooks. The current configuration points to a staging URL, and available logs show successful deliveries there, but there is insufficient log evidence regarding production traffic or signature failures to determine the exact root cause.",
+    "fix": "Ask the customer for specific request IDs, error responses, or timestamps of failed production webhook deliveries and signature verification logs.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-010"
+      },
+      "result": "{\"id\": \"LOG-1001\", \"time\": \"2026-12-14T09:00:00Z\", \"account\": \"ACC-010\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1001 ok: 200\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM webhooks WHERE account_id = 'ACC-010'"
+      },
+      "result": "{\"id\": \"HOOK-1001\", \"account_id\": \"ACC-010\", \"url\": \"https://staging.juniper.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM config_changes WHERE account_id = 'ACC-010'"
+      },
+      "result": "{\"id\": \"CHG-1001\", \"account_id\": \"ACC-010\", \"changed_at\": \"2026-12-10T16:00:00Z\", \"field\": \"webhook.url\", \"old_value\": \"https://www.juniper.example/shopsync\", \"new_value\": \"https://staging.juniper.example/shopsync\", \"actor\": \"dev@juniper.example\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "open",
+            "why": "The customer mentions getting nothing in production or signature issues, but the logs and config show they changed their webhook URL to a staging endpoint and everything currently points to staging (HOOK-1001). However, the evidence is not strong enough to confirm secret mismatch or wrong URL definitively without more log data."
+          },
+          {
+            "cause": "insufficient_evidence",
+            "status": "confirmed",
+            "why": "The ticket complains about incorrect signatures and missing production webhooks, but the logs only show a successful delivery to a staging URL (HOOK-1001) and no signature errors are captured in the logs. We lack production log data or signature verification evidence."
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-1001",
+          "HOOK-1001",
+          "CHG-1001"
+        ],
+        "summary": "The customer reports signature issues and missing production webhooks. The current configuration points to a staging URL, and available logs show successful deliveries there, but there is insufficient log evidence regarding production traffic or signature failures to determine the exact root cause.",
+        "fix": "Ask the customer for specific request IDs, error responses, or timestamps of failed production webhook deliveries and signature verification logs.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

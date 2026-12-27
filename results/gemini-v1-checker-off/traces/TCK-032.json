@@ -1,0 +1,81 @@
+{
+  "account": "ACC-032",
+  "ticket": "Since Monday our daily totals are off. We are in Leeds. Is this the report outage from this month?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "timezone_misconfigured",
+        "status": "confirmed",
+        "why": "The account is located in Leeds, UK (country GB) but its timezone is set to America/New_York, causing daily report totals to be shifted and off."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "The user suspected a report outage, but logs and account settings reveal the daily reports are successfully built using the incorrect timezone."
+      }
+    ],
+    "root_cause": "timezone_misconfigured",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-3201",
+      "ACC-032"
+    ],
+    "summary": "The customer in Leeds, UK noticed daily report totals are off. Investigation shows the account's timezone is misconfigured to America/New_York instead of a UK/European timezone, shifting the boundaries of daily reports.",
+    "fix": "Update the account timezone in settings to match the local time zone (e.g., Europe/London).",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-032"
+      },
+      "result": "{\"id\": \"LOG-3201\", \"time\": \"2026-12-15T05:05:00Z\", \"account\": \"ACC-032\", \"level\": \"INFO\", \"component\": \"reports\", \"message\": \"daily report built tz=America/New_York\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, name, plan, timezone, country FROM accounts WHERE id = 'ACC-032'"
+      },
+      "result": "{\"id\": \"ACC-032\", \"name\": \"Hazel Home\", \"plan\": \"growth\", \"timezone\": \"America/New_York\", \"country\": \"GB\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "timezone_misconfigured",
+            "status": "confirmed",
+            "why": "The account is located in Leeds, UK (country GB) but its timezone is set to America/New_York, causing daily report totals to be shifted and off."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "The user suspected a report outage, but logs and account settings reveal the daily reports are successfully built using the incorrect timezone."
+          }
+        ],
+        "root_cause": "timezone_misconfigured",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-3201",
+          "ACC-032"
+        ],
+        "summary": "The customer in Leeds, UK noticed daily report totals are off. Investigation shows the account's timezone is misconfigured to America/New_York instead of a UK/European timezone, shifting the boundaries of daily reports.",
+        "fix": "Update the account timezone in settings to match the local time zone (e.g., Europe/London).",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

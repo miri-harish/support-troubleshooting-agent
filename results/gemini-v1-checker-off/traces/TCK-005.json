@@ -1,0 +1,114 @@
+{
+  "account": "ACC-005",
+  "ticket": "About half of our orders are missing at peak time. Looks like data loss on your side.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "confirmed",
+        "why": "Logs show 429 Too Many Requests errors during peak hours because the account's peak requests per minute (210) significantly exceed their starter plan limit (60)."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "No platform incident reported; errors are explicitly client-side rate limit errors (429)."
+      }
+    ],
+    "root_cause": "rate_limited",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-501",
+      "LOG-502",
+      "USE-501",
+      "ACC-005"
+    ],
+    "summary": "The customer is experiencing missing orders during peak times because their request rate far exceeds the limit allowed by their current plan, resulting in 429 Too Many Requests errors.",
+    "fix": "The customer should upgrade their plan to allow a higher requests-per-minute limit or implement request throttling/batching during peak hours.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 7,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-005",
+        "level": "WARN"
+      },
+      "result": "no matching log lines"
+    },
+    {
+      "step": 2,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-005",
+        "level": "ERROR"
+      },
+      "result": "{\"id\": \"LOG-501\", \"time\": \"2026-12-14T19:01:00Z\", \"account\": \"ACC-005\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 429 too many requests\"}\n{\"id\": \"LOG-502\", \"time\": \"2026-12-14T19:01:02Z\", \"account\": \"ACC-005\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 429 too many requests\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, month, orders, peak_requests_per_minute FROM usage_monthly WHERE account_id = 'ACC-005'"
+      },
+      "result": "{\"id\": \"USE-501\", \"account_id\": \"ACC-005\", \"month\": \"2026-12\", \"orders\": 400, \"peak_requests_per_minute\": 210}"
+    },
+    {
+      "step": 5,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT accounts.id, accounts.plan, plan_limits.requests_per_minute FROM accounts JOIN plan_limits ON accounts.plan = plan_limits.plan WHERE accounts.id = 'ACC-005'"
+      },
+      "result": "{\"id\": \"ACC-005\", \"plan\": \"starter\", \"requests_per_minute\": 60}"
+    },
+    {
+      "step": 6,
+      "invalid": "{\"action\": \"final\", \"hypotheses\": [{\"cause\": \"rate_limited\", \"status\": \"confirmed\", \"why\": \"Logs show 429 Too Many Requests errors during peak hours because the account's peak requests per minute (210) significantly exceed their starter plan limit (60).\", \"cause\": \"platform_incident\", \"status\": \"rejected\", \"why\": \"No platform incident reported; errors are explicitly client-side rate limit errors (429).\"}]}, \"root_cause\": \"rate_limited\", \"confidence\": 1.0, \"evidence\": [\"LOG-501\", \"LOG-502\", \"USE-",
+      "error": "Extra data: line 1 column 410 (char 409)"
+    },
+    {
+      "step": 7,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "confirmed",
+            "why": "Logs show 429 Too Many Requests errors during peak hours because the account's peak requests per minute (210) significantly exceed their starter plan limit (60)."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "No platform incident reported; errors are explicitly client-side rate limit errors (429)."
+          }
+        ],
+        "root_cause": "rate_limited",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-501",
+          "LOG-502",
+          "USE-501",
+          "ACC-005"
+        ],
+        "summary": "The customer is experiencing missing orders during peak times because their request rate far exceeds the limit allowed by their current plan, resulting in 429 Too Many Requests errors.",
+        "fix": "The customer should upgrade their plan to allow a higher requests-per-minute limit or implement request throttling/batching during peak hours.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

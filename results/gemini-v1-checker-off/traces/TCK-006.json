@@ -1,0 +1,99 @@
+{
+  "account": "ACC-006",
+  "ticket": "Nightly stock job times out after a few minutes. It worked before we added 9,000 products.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "confirmed",
+        "why": "The logs show the nightly job received numerous 429 rate-limited errors (x412) because it exceeded the plan's requests per minute limit of 300 after adding 9,000 products, causing the job to time out.",
+        "EXPIRED_API_KEY": false
+      },
+      {
+        "cause": "plan_limit_reached",
+        "status": "rejected",
+        "why": "The logs show rate-limiting issues (429 status code), not a monthly quota exhaustion."
+      }
+    ],
+    "root_cause": "rate_limited",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-602",
+      "LIM-2"
+    ],
+    "summary": "After adding 9,000 products, the customer's nightly stock job sends requests faster than the Growth plan's limit of 300 requests per minute, triggering 429 rate-limiting errors and eventual timeout.",
+    "fix": "The customer should adjust their script to respect rate limits (e.g., adding backoff/retries or pacing requests) or upgrade their plan.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 5,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-006"
+      },
+      "result": "{\"id\": \"LOG-601\", \"time\": \"2026-12-15T01:00:00Z\", \"account\": \"ACC-006\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"PATCH /v1/products batch started\"}\n{\"id\": \"LOG-602\", \"time\": \"2026-12-15T01:00:41Z\", \"account\": \"ACC-006\", \"level\": \"WARN\", \"component\": \"api\", \"message\": \"PATCH /v1/products 429 retry-after=30 (x412)\"}\n{\"id\": \"LOG-603\", \"time\": \"2026-12-15T01:20:00Z\", \"account\": \"ACC-006\", \"level\": \"ERROR\", \"component\": \"client\", \"message\": \"job aborted by client: deadline exceeded\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM accounts WHERE id='ACC-006' UNION SELECT * FROM plan_limits WHERE plan=(SELECT plan FROM accounts WHERE id='ACC-006')"
+      },
+      "result": "ERROR: SELECTs to the left and right of UNION do not have the same number of result columns"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, plan FROM accounts WHERE id='ACC-006'"
+      },
+      "result": "{\"id\": \"ACC-006\", \"plan\": \"growth\"}"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, plan, requests_per_minute, orders_per_month FROM plan_limits WHERE plan='growth'"
+      },
+      "result": "{\"id\": \"LIM-2\", \"plan\": \"growth\", \"requests_per_minute\": 300, \"orders_per_month\": 10000}"
+    },
+    {
+      "step": 5,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "confirmed",
+            "why": "The logs show the nightly job received numerous 429 rate-limited errors (x412) because it exceeded the plan's requests per minute limit of 300 after adding 9,000 products, causing the job to time out.",
+            "EXPIRED_API_KEY": false
+          },
+          {
+            "cause": "plan_limit_reached",
+            "status": "rejected",
+            "why": "The logs show rate-limiting issues (429 status code), not a monthly quota exhaustion."
+          }
+        ],
+        "root_cause": "rate_limited",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-602",
+          "LIM-2"
+        ],
+        "summary": "After adding 9,000 products, the customer's nightly stock job sends requests faster than the Growth plan's limit of 300 requests per minute, triggering 429 rate-limiting errors and eventual timeout.",
+        "fix": "The customer should adjust their script to respect rate limits (e.g., adding backoff/retries or pacing requests) or upgrade their plan.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

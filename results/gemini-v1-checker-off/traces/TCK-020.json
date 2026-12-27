@@ -1,0 +1,83 @@
+{
+  "account": "ACC-020",
+  "ticket": "Webhooks came very late on the 13th evening. Probably our server was slow, can you confirm?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "rejected",
+        "why": "The logs show successful and fast delivery (0.2s) once dispatched, and the customer endpoint wasn't the bottleneck."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "confirmed",
+        "why": "An incident (INC-3) occurred on 2026-12-13 matching the webhook component and time window, causing a dispatcher queue stall and delayed webhooks."
+      }
+    ],
+    "root_cause": "platform_incident",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-2001",
+      "LOG-2002",
+      "INC-3"
+    ],
+    "summary": "The delay in webhook deliveries on the evening of the 13th was caused by a platform-side incident (INC-3) involving a webhook dispatcher queue stall, rather than the customer's server being slow.",
+    "fix": "No action needed by the customer as the incident has been resolved.",
+    "escalate": true,
+    "escalation_note": "Incident INC-3 caused temporary webhook queue delays for ACC-020, but the issue is now resolved."
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-020"
+      },
+      "result": "{\"id\": \"LOG-2001\", \"time\": \"2026-12-13T17:32:00Z\", \"account\": \"ACC-020\", \"level\": \"WARN\", \"component\": \"webhooks\", \"message\": \"event queued, dispatcher backlog 41000\"}\n{\"id\": \"LOG-2002\", \"time\": \"2026-12-13T18:09:00Z\", \"account\": \"ACC-020\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-2001 ok: 200 in 0.2s\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM incidents WHERE started_at LIKE '2026-12-13%'"
+      },
+      "result": "{\"id\": \"INC-3\", \"component\": \"webhooks\", \"started_at\": \"2026-12-13T17:20:00Z\", \"ended_at\": \"2026-12-13T18:05:00Z\", \"summary\": \"Webhook dispatcher queue stalled\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "rejected",
+            "why": "The logs show successful and fast delivery (0.2s) once dispatched, and the customer endpoint wasn't the bottleneck."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "confirmed",
+            "why": "An incident (INC-3) occurred on 2026-12-13 matching the webhook component and time window, causing a dispatcher queue stall and delayed webhooks."
+          }
+        ],
+        "root_cause": "platform_incident",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-2001",
+          "LOG-2002",
+          "INC-3"
+        ],
+        "summary": "The delay in webhook deliveries on the evening of the 13th was caused by a platform-side incident (INC-3) involving a webhook dispatcher queue stall, rather than the customer's server being slow.",
+        "fix": "No action needed by the customer as the incident has been resolved.",
+        "escalate": true,
+        "escalation_note": "Incident INC-3 caused temporary webhook queue delays for ACC-020, but the issue is now resolved."
+      },
+      "problems": []
+    }
+  ]
+}

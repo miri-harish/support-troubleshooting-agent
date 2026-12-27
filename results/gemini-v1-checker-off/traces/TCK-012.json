@@ -1,0 +1,133 @@
+{
+  "account": "ACC-012",
+  "ticket": "Our endpoint rejects your webhooks since Friday. We think the URL is blocked by your firewall.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_secret_mismatch",
+        "status": "confirmed",
+        "why": "Config change CHG-1201 shows the webhook signing secret was rotated, leading to 401 Unauthorized errors.",
+        "fix": "Update the webhook signing secret on the customer's receiving server."
+      }
+    ],
+    "root_cause": "webhook_secret_mismatch",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-1201",
+      "HOOK-1201",
+      "CHG-1201"
+    ],
+    "summary": "The webhook signing secret was changed on the ShopSync side, causing 401 errors at the customer's endpoint.",
+    "fix": "Update the webhook signing secret on the customer's endpoint.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 1,
+  "steps": 8,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-012"
+      },
+      "result": "{\"id\": \"LOG-1201\", \"time\": \"2026-12-11T13:04:00Z\", \"account\": \"ACC-012\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1201 failed: 401 from endpoint\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-012'"
+      },
+      "result": "{\"id\": \"HOOK-1201\", \"account_id\": \"ACC-012\", \"url\": \"https://lotus.example/hooks\", \"enabled\": 1, \"last_status\": \"401\"}"
+    },
+    {
+      "step": 4,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-012",
+        "contains": "secret"
+      },
+      "result": "no matching log lines"
+    },
+    {
+      "step": 5,
+      "tool": "search_config_changes",
+      "args": {
+        "account_id": "ACC-012"
+      },
+      "result": "ERROR: unknown tool 'search_config_changes'"
+    },
+    {
+      "step": 6,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, changed_at, field, old_value, new_value, actor FROM config_changes WHERE account_id = 'ACC-012'"
+      },
+      "result": "{\"id\": \"CHG-1201\", \"account_id\": \"ACC-012\", \"changed_at\": \"2026-12-11T13:00:00Z\", \"field\": \"webhook.secret\", \"old_value\": \"***a1\", \"new_value\": \"***f9\", \"actor\": \"owner@lotus.example\"}"
+    },
+    {
+      "step": 7,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "confirmed",
+            "why": "Config change CHG-1201 shows the webhook signing secret was rotated on the ShopSync side by the owner on Dec 11, and webhook deliveries started failing with 401 Unauthorized errors (LOG-1201).",
+            "root_cause": "webhook_secret_mismatch",
+            "confidence": 1.0,
+            "evidence": [
+              "LOG-1201",
+              "HOOK-1201",
+              "CHG-1201"
+            ],
+            "summary": "The customer's webhook endpoint is rejecting incoming webhooks with a 401 error because the webhook signing secret was recently updated on the ShopSync account but not updated on the customer's receiving server.",
+            "fix": "Update the webhook signing secret on the customer's receiving server to match the newly configured secret in ShopSync.",
+            "escalate": false,
+            "escalation_note": ""
+          }
+        ]
+      },
+      "problems": [
+        "root_cause None is not in the list"
+      ]
+    },
+    {
+      "step": 8,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "confirmed",
+            "why": "Config change CHG-1201 shows the webhook signing secret was rotated, leading to 401 Unauthorized errors.",
+            "fix": "Update the webhook signing secret on the customer's receiving server."
+          }
+        ],
+        "root_cause": "webhook_secret_mismatch",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-1201",
+          "HOOK-1201",
+          "CHG-1201"
+        ],
+        "summary": "The webhook signing secret was changed on the ShopSync side, causing 401 errors at the customer's endpoint.",
+        "fix": "Update the webhook signing secret on the customer's endpoint.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

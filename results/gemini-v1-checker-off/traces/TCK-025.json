@@ -1,0 +1,75 @@
+{
+  "account": "ACC-025",
+  "ticket": "Orders failed yesterday morning during your outage and they still fail today. When is the incident over?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "expired_api_key",
+        "status": "confirmed",
+        "why": "The API key (KEY-2501) expired on 2026-12-14, which matches the 401 key rejected errors in the logs (LOG-2501, LOG-2502).",
+        "id": "KEY-2501"
+      }
+    ],
+    "root_cause": "expired_api_key",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-2501",
+      "LOG-2502",
+      "KEY-2501"
+    ],
+    "summary": "The customer's API key expired yesterday (2026-12-14), causing orders to fail with a 401 Unauthorized error. Although they suspected an ongoing platform incident, the current failures are due to the expired key.",
+    "fix": "The customer needs to generate a new API key in their ShopSync dashboard and update their application configuration.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-025"
+      },
+      "result": "{\"id\": \"LOG-2501\", \"time\": \"2026-12-14T08:20:00Z\", \"account\": \"ACC-025\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 401 key rejected\"}\n{\"id\": \"LOG-2502\", \"time\": \"2026-12-15T09:00:00Z\", \"account\": \"ACC-025\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 401 key rejected\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM api_keys WHERE account_id = 'ACC-025'"
+      },
+      "result": "{\"id\": \"KEY-2501\", \"account_id\": \"ACC-025\", \"status\": \"expired\", \"expires_at\": \"2026-12-14\", \"scopes\": \"orders:read orders:write\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "expired_api_key",
+            "status": "confirmed",
+            "why": "The API key (KEY-2501) expired on 2026-12-14, which matches the 401 key rejected errors in the logs (LOG-2501, LOG-2502).",
+            "id": "KEY-2501"
+          }
+        ],
+        "root_cause": "expired_api_key",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-2501",
+          "LOG-2502",
+          "KEY-2501"
+        ],
+        "summary": "The customer's API key expired yesterday (2026-12-14), causing orders to fail with a 401 Unauthorized error. Although they suspected an ongoing platform incident, the current failures are due to the expired key.",
+        "fix": "The customer needs to generate a new API key in their ShopSync dashboard and update their application configuration.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

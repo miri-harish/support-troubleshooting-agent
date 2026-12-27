@@ -1,0 +1,87 @@
+{
+  "account": "ACC-013",
+  "ticket": "Webhook calls fail on our side with 'bad signature'. Is your API key wrong?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_secret_mismatch",
+        "status": "confirmed",
+        "why": "The webhook secret was recently changed by ops@moss.example, causing incoming webhook deliveries to fail with a 'bad signature' error due to a signing secret mismatch.",
+        "untested": []
+      }
+    ],
+    "root_cause": "webhook_secret_mismatch",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-1301",
+      "CHG-1301"
+    ],
+    "summary": "The customer reported 'bad signature' errors on webhook calls. Investigation revealed that the webhook signing secret was recently changed on our side, but the customer's endpoint is still using the old secret, causing signature verification to fail.",
+    "fix": "Update the webhook signing secret on the customer's receiving end to match the newly configured secret in ShopSync, or rotate it back if the change was unintended.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 5,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-013"
+      },
+      "result": "{\"id\": \"LOG-1301\", \"time\": \"2026-12-13T09:05:00Z\", \"account\": \"ACC-013\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1301 failed: 400 body='bad signature'\"}"
+    },
+    {
+      "step": 2,
+      "tool": "search_docs",
+      "args": {
+        "query": "bad signature webhook"
+      },
+      "result": "no matching document"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, changed_at, field, old_value, new_value, actor FROM config_changes WHERE account_id = 'ACC-013'"
+      },
+      "result": "{\"id\": \"CHG-1301\", \"account_id\": \"ACC-013\", \"changed_at\": \"2026-12-13T09:00:00Z\", \"field\": \"webhook.secret\", \"old_value\": \"***77\", \"new_value\": \"***0c\", \"actor\": \"ops@moss.example\"}"
+    },
+    {
+      "step": 5,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "confirmed",
+            "why": "The webhook secret was recently changed by ops@moss.example, causing incoming webhook deliveries to fail with a 'bad signature' error due to a signing secret mismatch.",
+            "untested": []
+          }
+        ],
+        "root_cause": "webhook_secret_mismatch",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-1301",
+          "CHG-1301"
+        ],
+        "summary": "The customer reported 'bad signature' errors on webhook calls. Investigation revealed that the webhook signing secret was recently changed on our side, but the customer's endpoint is still using the old secret, causing signature verification to fail.",
+        "fix": "Update the webhook signing secret on the customer's receiving end to match the newly configured secret in ShopSync, or rotate it back if the change was unintended.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

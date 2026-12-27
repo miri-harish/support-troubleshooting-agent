@@ -1,0 +1,75 @@
+{
+  "account": "ACC-001",
+  "ticket": "Since this morning no orders come through. I think your servers are down, please fix urgently.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v1",
+  "verify": false,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "expired_api_key",
+        "status": "confirmed",
+        "why": "Logs show 401 errors for API requests and the API key status in the database is expired.",
+        "reference": "KEY-101"
+      }
+    ],
+    "root_cause": "expired_api_key",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-101",
+      "LOG-102",
+      "KEY-101"
+    ],
+    "summary": "The customer's API key has expired, causing all order creation requests to be rejected with a 401 Unauthorized status.",
+    "fix": "Generate a new API key in the ShopSync dashboard and update the integration configuration.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-001"
+      },
+      "result": "{\"id\": \"LOG-101\", \"time\": \"2026-12-15T06:02:11Z\", \"account\": \"ACC-001\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 401 key rejected\"}\n{\"id\": \"LOG-102\", \"time\": \"2026-12-15T06:07:11Z\", \"account\": \"ACC-001\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 401 key rejected\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM api_keys WHERE account_id = 'ACC-001'"
+      },
+      "result": "{\"id\": \"KEY-101\", \"account_id\": \"ACC-001\", \"status\": \"expired\", \"expires_at\": \"2026-12-15\", \"scopes\": \"orders:read orders:write\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "expired_api_key",
+            "status": "confirmed",
+            "why": "Logs show 401 errors for API requests and the API key status in the database is expired.",
+            "reference": "KEY-101"
+          }
+        ],
+        "root_cause": "expired_api_key",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-101",
+          "LOG-102",
+          "KEY-101"
+        ],
+        "summary": "The customer's API key has expired, causing all order creation requests to be rejected with a 401 Unauthorized status.",
+        "fix": "Generate a new API key in the ShopSync dashboard and update the integration configuration.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}
