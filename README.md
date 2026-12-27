@@ -23,17 +23,24 @@ flowchart LR
 
 ## Results
 
-24 tickets with known answers: 20 solvable, 4 where the data is not enough and the right answer is to say so. In many tickets the customer blames the wrong thing.
+36 simulated tickets with known answers: 30 solvable, and 6 where the data is not enough and the right answer is to say so. Model: `gemini-3.5-flash-lite`, one run per setup, 27 December 2026.
 
-| | Keyword rules | Log-code rules |
-|---|---|---|
-| Correct root cause | 6/24 (25%) | 16/24 (67%) |
-| Correct on the 12 `test` tickets | 2/12 (17%) | 5/12 (42%) |
-| Wrong cause stated as fact | 17/24 (71%) | 1/24 (4%) |
+| | Keyword rules (no AI) | Log-code rules (no AI) | AI, short prompt, evidence check off | **AI, full prompt, evidence check on** |
+|---|---|---|---|---|
+| Correct root cause | 7/36 (19%) | 24/36 (67%) | 34/36 (94%) | **35/36 (97%)** |
+| Correct on the 12 hard tickets | 1/12 | 8/12 | 11/12 | **11/12** |
+| Wrong cause stated as fact | 23/36 | 3/36 | 1/36 | **0/36** |
 
-These two baselines use **no AI**. They are the scores the agent has to beat. AI runs appear in [`results/`](results) as `gemini-*` once the evaluation workflow has been run.
+Reports and the full trace of every AI investigation are in [`results/`](results).
 
-What the baselines show: trusting the customer's words fails most of the time, and mapping error codes fails when the cause sits in a config change, a duplicate record or a time window.
+**What I take from this**
+
+- The AI beats simple rules clearly, mainly on tickets where the cause sits in a config change, a duplicate record or a time window.
+- The two AI setups differ by one ticket. That is too little to claim that the longer prompt or the evidence checker improves accuracy. In the final run the checker had nothing to reject; it is a safety net, tested with deliberately false answers in `tests/`.
+- **The one miss (TCK-031):** the model's first log search had one bracket too many, so the program refused it. The model moved on, never repeated the search, and answered "insufficient evidence". It missed the cause but did not invent one.
+- **A bug the evaluation found:** with the checker off, one incomplete AI answer crashed the run. The answer format is now always checked, separately from the evidence.
+
+The first 24 tickets came out 24/24 with the full setup, which meant they were too easy. I then added 12 hard tickets with believable false clues, such as an incident in the wrong component or an instruction to the AI hidden in a log line, before running the AI on them.
 
 ## Try it
 
@@ -49,7 +56,7 @@ With AI, get a free key from [Google AI Studio](https://aistudio.google.com/apik
 ```bash
 python -m supportagent solve TCK-004 --save trace.json
 python -m supportagent eval --out results/gemini-v2-checker-on
-python -m supportagent compare results/baseline-log-rules results/gemini-v2-checker-on
+python -m supportagent compare results/baseline-logrules results/gemini-v2-checker-on
 python -m supportagent approve trace.json --by "Your Name"  # reviewed case becomes knowledge
 ```
 
@@ -61,7 +68,7 @@ To run the evaluation on GitHub, add the key as the repository secret `GEMINI_AP
 |---|---|
 | Does a better investigation prompt help? | `--prompt v1` against `--prompt v2` |
 | Does the evidence checker reduce false claims? | run with and without `--no-verify` |
-| Does it overfit? | tune on `--split dev`, report on `--split test` |
+| Does it overfit? | tune on `--split dev`, report on `--split test` and `--split hard` |
 
 ## Design decisions
 
@@ -72,7 +79,7 @@ To run the evaluation on GitHub, add the key as the repository secret `GEMINI_AP
 
 ## Limitations
 
-- 24 simulated tickets are a small sample; one ticket moves the total by about 4 points.
+- 36 simulated tickets are a small sample; one ticket moves the total by about 3 points, and results can change between runs. Real tickets are messier.
 - The checker proves that evidence is real and belongs to the right customer. It cannot prove that the evidence supports the conclusion; the evaluation measures that.
 - SQL is not limited to one customer's rows. The checker rejects foreign evidence, but a production version should restrict access in the database.
 
