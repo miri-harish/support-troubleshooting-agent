@@ -1,0 +1,117 @@
+{
+  "account": "ACC-007",
+  "ticket": "New orders stopped syncing on the 13th. The API key is fine, I checked.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "plan_limit_reached",
+        "status": "confirmed",
+        "why": "The account reached its monthly order limit of 1000 orders as of December 13th, causing API requests to return 402 order not accepted.",
+        "peak_requests_per_minute": 20
+      },
+      {
+        "cause": "expired_api_key",
+        "status": "rejected",
+        "why": "Logs show a 402 error rather than a 401 unauthorized or expired token error."
+      },
+      {
+        "cause": "rate_limited",
+        "status": "rejected",
+        "why": "Peak requests per minute is 20, which is well within normal limits and logs do not show 429 status code."
+      }
+    ],
+    "root_cause": "plan_limit_reached",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-701",
+      "USE-701",
+      "LIM-1"
+    ],
+    "summary": "The customer's orders stopped syncing because they hit their monthly plan limit of 1,000 orders.",
+    "fix": "The customer needs to upgrade their plan to increase their monthly order quota.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 6,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-007"
+      },
+      "result": "{\"id\": \"LOG-701\", \"time\": \"2026-12-13T14:22:00Z\", \"account\": \"ACC-007\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 402 order not accepted\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, month, orders, peak_requests_per_minute FROM usage_monthly WHERE account_id = 'ACC-007'"
+      },
+      "result": "{\"id\": \"USE-701\", \"account_id\": \"ACC-007\", \"month\": \"2026-12\", \"orders\": 1000, \"peak_requests_per_minute\": 20}"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, plan, orders_per_month FROM plan_limits JOIN accounts ON accounts.plan = plan_limits.plan WHERE accounts.id = 'ACC-007'"
+      },
+      "result": "ERROR: ambiguous column name: id"
+    },
+    {
+      "step": 5,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT plan_limits.id, plan_limits.plan, plan_limits.orders_per_month FROM plan_limits JOIN accounts ON accounts.plan = plan_limits.plan WHERE accounts.id = 'ACC-007'"
+      },
+      "result": "{\"id\": \"LIM-1\", \"plan\": \"starter\", \"orders_per_month\": 1000}"
+    },
+    {
+      "step": 6,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "plan_limit_reached",
+            "status": "confirmed",
+            "why": "The account reached its monthly order limit of 1000 orders as of December 13th, causing API requests to return 402 order not accepted.",
+            "peak_requests_per_minute": 20
+          },
+          {
+            "cause": "expired_api_key",
+            "status": "rejected",
+            "why": "Logs show a 402 error rather than a 401 unauthorized or expired token error."
+          },
+          {
+            "cause": "rate_limited",
+            "status": "rejected",
+            "why": "Peak requests per minute is 20, which is well within normal limits and logs do not show 429 status code."
+          }
+        ],
+        "root_cause": "plan_limit_reached",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-701",
+          "USE-701",
+          "LIM-1"
+        ],
+        "summary": "The customer's orders stopped syncing because they hit their monthly plan limit of 1,000 orders.",
+        "fix": "The customer needs to upgrade their plan to increase their monthly order quota.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

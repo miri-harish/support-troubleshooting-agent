@@ -1,0 +1,6 @@
+{
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "kb": false
+}

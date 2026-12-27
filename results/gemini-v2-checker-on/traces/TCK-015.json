@@ -1,0 +1,88 @@
+{
+  "account": "ACC-015",
+  "ticket": "Orders with discounts are rejected, all others work. Seems like a bug in your API.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "invalid_payload",
+        "status": "confirmed",
+        "why": "The logs show a 422 error indicating that the discount field received a string '10%' instead of an expected number."
+      },
+      {
+        "cause": "missing_scope",
+        "status": "rejected",
+        "why": "Orders without discounts are successfully processed with a 201 status, proving the API key has valid scopes."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "Successful requests prove the API service is functioning normally and rejecting only malformed payloads."
+      }
+    ],
+    "root_cause": "invalid_payload",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-1501",
+      "LOG-1502"
+    ],
+    "summary": "The customer's API requests for discounted orders are failing because they are sending the discount field as a string ('10%') instead of a numeric value, which breaks the API schema.",
+    "fix": "Update the integration to send discount values as numbers (e.g., 10 or 10.0) instead of strings.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "invalid": "{\"action\": \"tool\", \"tool\": \"search_logs\", \"args\": {\"account\": \"ACC-015\"}}}",
+      "error": "Extra data: line 1 column 74 (char 73)"
+    },
+    {
+      "step": 2,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-015"
+      },
+      "result": "{\"id\": \"LOG-1501\", \"time\": \"2026-12-15T10:00:00Z\", \"account\": \"ACC-015\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201\"}\n{\"id\": \"LOG-1502\", \"time\": \"2026-12-15T10:02:00Z\", \"account\": \"ACC-015\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=discount expected number got string '10%'\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "invalid_payload",
+            "status": "confirmed",
+            "why": "The logs show a 422 error indicating that the discount field received a string '10%' instead of an expected number."
+          },
+          {
+            "cause": "missing_scope",
+            "status": "rejected",
+            "why": "Orders without discounts are successfully processed with a 201 status, proving the API key has valid scopes."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "Successful requests prove the API service is functioning normally and rejecting only malformed payloads."
+          }
+        ],
+        "root_cause": "invalid_payload",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-1501",
+          "LOG-1502"
+        ],
+        "summary": "The customer's API requests for discounted orders are failing because they are sending the discount field as a string ('10%') instead of a numeric value, which breaks the API schema.",
+        "fix": "Update the integration to send discount values as numbers (e.g., 10 or 10.0) instead of strings.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

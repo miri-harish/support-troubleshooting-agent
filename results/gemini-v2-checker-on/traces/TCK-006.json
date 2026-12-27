@@ -1,0 +1,101 @@
+{
+  "account": "ACC-006",
+  "ticket": "Nightly stock job times out after a few minutes. It worked before we added 9,000 products.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "confirmed",
+        "why": "Logs show 429 rate limit responses with (x412) retry-after warnings during the nightly stock update batch, as the account exceeds its 300 requests per minute plan limit after adding 9,000 products."
+      },
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "rejected",
+        "why": "The issue is a client-side deadline exceeded after encountering rate limiting during batch product updates, not a webhook timeout."
+      },
+      {
+        "cause": "plan_limit_reached",
+        "status": "rejected",
+        "why": "The logs and error indicate request frequency throttling (429), not monthly order quota exhaustion."
+      }
+    ],
+    "root_cause": "rate_limited",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-601",
+      "LOG-602",
+      "LOG-603"
+    ],
+    "summary": "The customer's nightly stock update job sends requests faster than the Growth plan allows (300 requests per minute), triggering HTTP 429 rate limit errors and eventually causing the client job to timeout.",
+    "fix": "The customer should adjust their client script to respect rate limits (implement exponential backoff or batch requests more efficiently) or upgrade their plan to a higher tier.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-006"
+      },
+      "result": "{\"id\": \"LOG-601\", \"time\": \"2026-12-15T01:00:00Z\", \"account\": \"ACC-006\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"PATCH /v1/products batch started\"}\n{\"id\": \"LOG-602\", \"time\": \"2026-12-15T01:00:41Z\", \"account\": \"ACC-006\", \"level\": \"WARN\", \"component\": \"api\", \"message\": \"PATCH /v1/products 429 retry-after=30 (x412)\"}\n{\"id\": \"LOG-603\", \"time\": \"2026-12-15T01:20:00Z\", \"account\": \"ACC-006\", \"level\": \"ERROR\", \"component\": \"client\", \"message\": \"job aborted by client: deadline exceeded\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, plan, requests_per_minute, orders_per_month FROM plan_limits JOIN accounts ON accounts.plan = plan_limits.plan WHERE accounts.id = 'ACC-006'"
+      },
+      "result": "ERROR: ambiguous column name: id"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT accounts.id, accounts.plan, plan_limits.requests_per_minute FROM accounts JOIN plan_limits ON accounts.plan = plan_limits.plan WHERE accounts.id = 'ACC-006'"
+      },
+      "result": "{\"id\": \"ACC-006\", \"plan\": \"growth\", \"requests_per_minute\": 300}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "confirmed",
+            "why": "Logs show 429 rate limit responses with (x412) retry-after warnings during the nightly stock update batch, as the account exceeds its 300 requests per minute plan limit after adding 9,000 products."
+          },
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "rejected",
+            "why": "The issue is a client-side deadline exceeded after encountering rate limiting during batch product updates, not a webhook timeout."
+          },
+          {
+            "cause": "plan_limit_reached",
+            "status": "rejected",
+            "why": "The logs and error indicate request frequency throttling (429), not monthly order quota exhaustion."
+          }
+        ],
+        "root_cause": "rate_limited",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-601",
+          "LOG-602",
+          "LOG-603"
+        ],
+        "summary": "The customer's nightly stock update job sends requests faster than the Growth plan allows (300 requests per minute), triggering HTTP 429 rate limit errors and eventually causing the client job to timeout.",
+        "fix": "The customer should adjust their client script to respect rate limits (implement exponential backoff or batch requests more efficiently) or upgrade their plan to a higher tier.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

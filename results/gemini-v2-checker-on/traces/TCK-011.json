@@ -1,0 +1,93 @@
+{
+  "account": "ACC-011",
+  "ticket": "Webhooks arrive two or three times for the same order. Your system is sending duplicates.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "confirmed",
+        "why": "Logs show webhooks timing out after 10s because the endpoint takes 9.4s to respond, triggering automatic retries which the customer perceives as duplicate sends."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "No platform incident matches webhook timeouts; the issue is localized to the customer's slow endpoint."
+      },
+      {
+        "cause": "webhook_url_wrong",
+        "status": "rejected",
+        "why": "The webhook eventually succeeds with a 200 OK after retrying, proving the URL exists and is reachable."
+      }
+    ],
+    "root_cause": "webhook_endpoint_slow",
+    "confidence": 0.95,
+    "evidence": [
+      "LOG-1101",
+      "LOG-1102",
+      "HOOK-1101"
+    ],
+    "summary": "The customer's webhook endpoint takes an extremely long time to respond (over 9 seconds), which causes ShopSync to time out at 10 seconds and retry the delivery. This retry behavior results in multiple webhook arrivals for the same event.",
+    "fix": "Advise the customer to optimize their webhook endpoint (https://api.kelp.example/hooks) to respond faster so it stays well below the 10-second timeout limit.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-011"
+      },
+      "result": "{\"id\": \"LOG-1101\", \"time\": \"2026-12-15T07:30:10Z\", \"account\": \"ACC-011\", \"level\": \"WARN\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1101 timed out after 10s, will retry\"}\n{\"id\": \"LOG-1102\", \"time\": \"2026-12-15T07:31:10Z\", \"account\": \"ACC-011\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"retry 1 to HOOK-1101 ok: 200 in 9.4s\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id='ACC-011'"
+      },
+      "result": "{\"id\": \"HOOK-1101\", \"account_id\": \"ACC-011\", \"url\": \"https://api.kelp.example/hooks\", \"enabled\": 1, \"last_status\": \"timeout\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "confirmed",
+            "why": "Logs show webhooks timing out after 10s because the endpoint takes 9.4s to respond, triggering automatic retries which the customer perceives as duplicate sends."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "No platform incident matches webhook timeouts; the issue is localized to the customer's slow endpoint."
+          },
+          {
+            "cause": "webhook_url_wrong",
+            "status": "rejected",
+            "why": "The webhook eventually succeeds with a 200 OK after retrying, proving the URL exists and is reachable."
+          }
+        ],
+        "root_cause": "webhook_endpoint_slow",
+        "confidence": 0.95,
+        "evidence": [
+          "LOG-1101",
+          "LOG-1102",
+          "HOOK-1101"
+        ],
+        "summary": "The customer's webhook endpoint takes an extremely long time to respond (over 9 seconds), which causes ShopSync to time out at 10 seconds and retry the delivery. This retry behavior results in multiple webhook arrivals for the same event.",
+        "fix": "Advise the customer to optimize their webhook endpoint (https://api.kelp.example/hooks) to respond faster so it stays well below the 10-second timeout limit.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

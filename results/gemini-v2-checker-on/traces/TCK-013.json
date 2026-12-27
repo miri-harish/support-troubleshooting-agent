@@ -1,0 +1,97 @@
+{
+  "account": "ACC-013",
+  "ticket": "Webhook calls fail on our side with 'bad signature'. Is your API key wrong?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_secret_mismatch",
+        "status": "confirmed",
+        "why": "Config changes show the webhook secret was rotated on 2026-12-13T09:00:00Z by the customer, and subsequent webhook deliveries failed with 'bad signature' at 2026-12-13T09:05:00Z because the customer's receiving endpoint was not updated with the new secret."
+      },
+      {
+        "cause": "expired_api_key",
+        "status": "rejected",
+        "why": "The error is related to webhook signature verification (bad signature) rather than API authentication failure."
+      }
+    ],
+    "root_cause": "webhook_secret_mismatch",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-1301",
+      "HOOK-1301",
+      "CHG-1301"
+    ],
+    "summary": "The customer rotated their webhook signing secret on their ShopSync account configuration, but did not update their receiving server to use the new secret, causing all incoming webhook payloads to fail signature verification with a 'bad signature' error.",
+    "fix": "Update the webhook signing secret on the customer's receiving endpoint to match the new secret configured in ShopSync.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 5,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-013"
+      },
+      "result": "{\"id\": \"LOG-1301\", \"time\": \"2026-12-13T09:05:00Z\", \"account\": \"ACC-013\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1301 failed: 400 body='bad signature'\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-013'"
+      },
+      "result": "{\"id\": \"HOOK-1301\", \"account_id\": \"ACC-013\", \"url\": \"https://moss.example/hooks\", \"enabled\": 1, \"last_status\": \"400\"}"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, changed_at, field, old_value, new_value, actor FROM config_changes WHERE account_id = 'ACC-013'"
+      },
+      "result": "{\"id\": \"CHG-1301\", \"account_id\": \"ACC-013\", \"changed_at\": \"2026-12-13T09:00:00Z\", \"field\": \"webhook.secret\", \"old_value\": \"***77\", \"new_value\": \"***0c\", \"actor\": \"ops@moss.example\"}"
+    },
+    {
+      "step": 5,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "confirmed",
+            "why": "Config changes show the webhook secret was rotated on 2026-12-13T09:00:00Z by the customer, and subsequent webhook deliveries failed with 'bad signature' at 2026-12-13T09:05:00Z because the customer's receiving endpoint was not updated with the new secret."
+          },
+          {
+            "cause": "expired_api_key",
+            "status": "rejected",
+            "why": "The error is related to webhook signature verification (bad signature) rather than API authentication failure."
+          }
+        ],
+        "root_cause": "webhook_secret_mismatch",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-1301",
+          "HOOK-1301",
+          "CHG-1301"
+        ],
+        "summary": "The customer rotated their webhook signing secret on their ShopSync account configuration, but did not update their receiving server to use the new secret, causing all incoming webhook payloads to fail signature verification with a 'bad signature' error.",
+        "fix": "Update the webhook signing secret on the customer's receiving endpoint to match the new secret configured in ShopSync.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

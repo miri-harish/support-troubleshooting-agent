@@ -1,0 +1,129 @@
+{
+  "account": "ACC-016",
+  "ticket": "After our app release some orders are dropped. We suspect rate limiting because volume is high.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "rejected",
+        "why": "The account is on the scale plan with a limit of 1200 req/min, and their peak requests per minute was 700, which is below the limit."
+      },
+      {
+        "cause": "invalid_payload",
+        "status": "confirmed",
+        "why": "Logs show 422 errors stating 'field=currency is required' during order creation, indicating dropped orders due to a schema violation from the customer's app release."
+      },
+      {
+        "cause": "plan_limit_reached",
+        "status": "rejected",
+        "why": "Current monthly orders are 400, well below the scale plan limit of 100,000 orders."
+      }
+    ],
+    "root_cause": "invalid_payload",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-1602",
+      "LOG-1603",
+      "USE-1601",
+      "ACC-016",
+      "LIM-3"
+    ],
+    "summary": "The customer suspected rate limiting after their app release, but logs show orders were dropped with HTTP 422 errors because the payload was missing the required 'currency' field.",
+    "fix": "Update the customer's application code to include the 'currency' field in the order creation payload.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 7,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-016"
+      },
+      "result": "{\"id\": \"LOG-1601\", \"time\": \"2026-12-14T12:00:00Z\", \"account\": \"ACC-016\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201\"}\n{\"id\": \"LOG-1602\", \"time\": \"2026-12-14T12:30:00Z\", \"account\": \"ACC-016\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=currency is required\"}\n{\"id\": \"LOG-1603\", \"time\": \"2026-12-14T12:31:00Z\", \"account\": \"ACC-016\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=currency is required\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, status, expires_at, scopes FROM api_keys WHERE account_id = 'ACC-016'"
+      },
+      "result": "{\"id\": \"KEY-1601\", \"account_id\": \"ACC-016\", \"status\": \"active\", \"expires_at\": \"2027-06-01\", \"scopes\": \"orders:read orders:write products:write\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account, plan, requests_per_month FROM usage_monthly WHERE account_id = 'ACC-016' OR id = 'ACC-016'"
+      },
+      "result": "ERROR: no such column: account"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, month, orders, peak_requests_per_minute FROM usage_monthly WHERE account_id = 'ACC-016'"
+      },
+      "result": "{\"id\": \"USE-1601\", \"account_id\": \"ACC-016\", \"month\": \"2026-12\", \"orders\": 400, \"peak_requests_per_minute\": 700}"
+    },
+    {
+      "step": 5,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, plan, requests_per_minute, orders_per_month FROM plan_limits"
+      },
+      "result": "{\"id\": \"LIM-1\", \"plan\": \"starter\", \"requests_per_minute\": 60, \"orders_per_month\": 1000}\n{\"id\": \"LIM-2\", \"plan\": \"growth\", \"requests_per_minute\": 300, \"orders_per_month\": 10000}\n{\"id\": \"LIM-3\", \"plan\": \"scale\", \"requests_per_minute\": 1200, \"orders_per_month\": 100000}"
+    },
+    {
+      "step": 6,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, name, plan, timezone, country FROM accounts WHERE id = 'ACC-016'"
+      },
+      "result": "{\"id\": \"ACC-016\", \"name\": \"Pine Pets\", \"plan\": \"scale\", \"timezone\": \"UTC\", \"country\": \"GB\"}"
+    },
+    {
+      "step": 7,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "rejected",
+            "why": "The account is on the scale plan with a limit of 1200 req/min, and their peak requests per minute was 700, which is below the limit."
+          },
+          {
+            "cause": "invalid_payload",
+            "status": "confirmed",
+            "why": "Logs show 422 errors stating 'field=currency is required' during order creation, indicating dropped orders due to a schema violation from the customer's app release."
+          },
+          {
+            "cause": "plan_limit_reached",
+            "status": "rejected",
+            "why": "Current monthly orders are 400, well below the scale plan limit of 100,000 orders."
+          }
+        ],
+        "root_cause": "invalid_payload",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-1602",
+          "LOG-1603",
+          "USE-1601",
+          "ACC-016",
+          "LIM-3"
+        ],
+        "summary": "The customer suspected rate limiting after their app release, but logs show orders were dropped with HTTP 422 errors because the payload was missing the required 'currency' field.",
+        "fix": "Update the customer's application code to include the 'currency' field in the order creation payload.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "account": "ACC-002",
+  "ticket": "Our developer changed nothing but every API call fails. We were told we are being rate limited?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "rejected",
+        "why": "The logs show an older 429 warning, but the current symptom is complete API failure with 401 errors, disproving ongoing rate limiting."
+      },
+      {
+        "cause": "expired_api_key",
+        "status": "confirmed",
+        "why": "The API key in the database has status 'revoked', and logs show recent 401 key rejected errors."
+      },
+      {
+        "cause": "missing_scope",
+        "status": "rejected",
+        "why": "The key has the required scopes, but the key itself has been revoked entirely, resulting in 401 rather than 403."
+      }
+    ],
+    "root_cause": "expired_api_key",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-202",
+      "KEY-201"
+    ],
+    "summary": "The customer reported that all API calls are failing and suspected rate limiting. However, checking the API keys for the account revealed that the API key is currently revoked, resulting in 401 Unauthorized responses.",
+    "fix": "The customer needs to generate a new active API key in their dashboard and update their application configuration.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "invalid": "{\"action\": \"tool\", \"tool\": \"search_logs\", \"args\": {\"account\": \"ACC-002\"}}}",
+      "error": "Extra data: line 1 column 74 (char 73)"
+    },
+    {
+      "step": 2,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-002"
+      },
+      "result": "{\"id\": \"LOG-201\", \"time\": \"2026-12-12T10:00:00Z\", \"account\": \"ACC-002\", \"level\": \"WARN\", \"component\": \"api\", \"message\": \"GET /v1/orders 429 burst, retried ok\"}\n{\"id\": \"LOG-202\", \"time\": \"2026-12-14T15:41:00Z\", \"account\": \"ACC-002\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"GET /v1/orders 401 key rejected\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, status, expires_at, scopes FROM api_keys WHERE account_id = 'ACC-002'"
+      },
+      "result": "{\"id\": \"KEY-201\", \"account_id\": \"ACC-002\", \"status\": \"revoked\", \"expires_at\": \"2027-03-01\", \"scopes\": \"orders:read orders:write\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "rejected",
+            "why": "The logs show an older 429 warning, but the current symptom is complete API failure with 401 errors, disproving ongoing rate limiting."
+          },
+          {
+            "cause": "expired_api_key",
+            "status": "confirmed",
+            "why": "The API key in the database has status 'revoked', and logs show recent 401 key rejected errors."
+          },
+          {
+            "cause": "missing_scope",
+            "status": "rejected",
+            "why": "The key has the required scopes, but the key itself has been revoked entirely, resulting in 401 rather than 403."
+          }
+        ],
+        "root_cause": "expired_api_key",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-202",
+          "KEY-201"
+        ],
+        "summary": "The customer reported that all API calls are failing and suspected rate limiting. However, checking the API keys for the account revealed that the API key is currently revoked, resulting in 401 Unauthorized responses.",
+        "fix": "The customer needs to generate a new active API key in their dashboard and update their application configuration.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

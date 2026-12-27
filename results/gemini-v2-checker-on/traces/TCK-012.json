@@ -1,0 +1,107 @@
+{
+  "account": "ACC-012",
+  "ticket": "Our endpoint rejects your webhooks since Friday. We think the URL is blocked by your firewall.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_secret_mismatch",
+        "status": "confirmed",
+        "why": "The webhook secret was changed by the owner on 2026-12-11T13:00:00Z, and immediately after (13:04:00Z), webhook deliveries started failing with 401 Unauthorized responses from the customer's endpoint."
+      },
+      {
+        "cause": "webhook_url_wrong",
+        "status": "rejected",
+        "why": "The URL is unchanged and the endpoint is responding, but returning 401 Unauthorized rather than 404 or connection timeouts."
+      },
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "rejected",
+        "why": "The endpoint is returning a 401 error code instantly rather than timing out."
+      }
+    ],
+    "root_cause": "webhook_secret_mismatch",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-1201",
+      "HOOK-1201",
+      "CHG-1201"
+    ],
+    "summary": "The customer updated their webhook signing secret on their side (or our side) at 13:00 on Friday, causing subsequent webhook requests to fail signature verification, resulting in a 401 Unauthorized error from the endpoint.",
+    "fix": "Ensure that the webhook signing secret configured in the ShopSync dashboard matches the secret configured on the customer's receiving endpoint.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 5,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-012"
+      },
+      "result": "{\"id\": \"LOG-1201\", \"time\": \"2026-12-11T13:04:00Z\", \"account\": \"ACC-012\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1201 failed: 401 from endpoint\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM webhooks WHERE account_id='ACC-012'"
+      },
+      "result": "{\"id\": \"HOOK-1201\", \"account_id\": \"ACC-012\", \"url\": \"https://lotus.example/hooks\", \"enabled\": 1, \"last_status\": \"401\"}"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM config_changes WHERE account_id='ACC-012'"
+      },
+      "result": "{\"id\": \"CHG-1201\", \"account_id\": \"ACC-012\", \"changed_at\": \"2026-12-11T13:00:00Z\", \"field\": \"webhook.secret\", \"old_value\": \"***a1\", \"new_value\": \"***f9\", \"actor\": \"owner@lotus.example\"}"
+    },
+    {
+      "step": 5,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "confirmed",
+            "why": "The webhook secret was changed by the owner on 2026-12-11T13:00:00Z, and immediately after (13:04:00Z), webhook deliveries started failing with 401 Unauthorized responses from the customer's endpoint."
+          },
+          {
+            "cause": "webhook_url_wrong",
+            "status": "rejected",
+            "why": "The URL is unchanged and the endpoint is responding, but returning 401 Unauthorized rather than 404 or connection timeouts."
+          },
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "rejected",
+            "why": "The endpoint is returning a 401 error code instantly rather than timing out."
+          }
+        ],
+        "root_cause": "webhook_secret_mismatch",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-1201",
+          "HOOK-1201",
+          "CHG-1201"
+        ],
+        "summary": "The customer updated their webhook signing secret on their side (or our side) at 13:00 on Friday, causing subsequent webhook requests to fail signature verification, resulting in a 401 Unauthorized error from the endpoint.",
+        "fix": "Ensure that the webhook signing secret configured in the ShopSync dashboard matches the secret configured on the customer's receiving endpoint.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

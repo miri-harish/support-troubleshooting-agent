@@ -1,0 +1,114 @@
+{
+  "account": "ACC-021",
+  "ticket": "The app feels slow sometimes. Please fix.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "rejected",
+        "why": "Peak requests per minute are 20, well below the starter limit of 60."
+      },
+      {
+        "cause": "plan_limit_reached",
+        "status": "rejected",
+        "why": "Monthly orders are 400 out of 1000."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "No performance degradation or platform incidents logged for this account."
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.0,
+    "evidence": [
+      "LOG-2101",
+      "HOOK-2101",
+      "USE-2101"
+    ],
+    "summary": "The customer reported that the app feels slow sometimes, but logs and usage data show normal response times and usage well within limits.",
+    "fix": "Ask the customer for specific timestamps, page URLs, or request IDs when they experience slowness.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 6,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-021"
+      },
+      "result": "{\"id\": \"LOG-2101\", \"time\": \"2026-12-14T10:00:00Z\", \"account\": \"ACC-021\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"GET /v1/orders 200 in 0.2s\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-021'"
+      },
+      "result": "{\"id\": \"HOOK-2101\", \"account_id\": \"ACC-021\", \"url\": \"https://hooks.umber.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, month, orders, peak_requests_per_minute FROM usage_monthly WHERE account_id = 'ACC-021'"
+      },
+      "result": "{\"id\": \"USE-2101\", \"account_id\": \"ACC-021\", \"month\": \"2026-12\", \"orders\": 400, \"peak_requests_per_minute\": 20}"
+    },
+    {
+      "step": 4,
+      "invalid": "{\"action\": \"tool\", \"tool\": \"run_sql\", \"args\": {\"query\": \"SELECT id, plan, requests_per_minute, orders_per_month FROM plan_limits\"}",
+      "error": "Expecting ',' delimiter: line 1 column 131 (char 130)"
+    },
+    {
+      "step": 5,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, plan, requests_per_minute, orders_per_month FROM plan_limits"
+      },
+      "result": "{\"id\": \"LIM-1\", \"plan\": \"starter\", \"requests_per_minute\": 60, \"orders_per_month\": 1000}\n{\"id\": \"LIM-2\", \"plan\": \"growth\", \"requests_per_minute\": 300, \"orders_per_month\": 10000}\n{\"id\": \"LIM-3\", \"plan\": \"scale\", \"requests_per_minute\": 1200, \"orders_per_month\": 100000}"
+    },
+    {
+      "step": 6,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "rejected",
+            "why": "Peak requests per minute are 20, well below the starter limit of 60."
+          },
+          {
+            "cause": "plan_limit_reached",
+            "status": "rejected",
+            "why": "Monthly orders are 400 out of 1000."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "No performance degradation or platform incidents logged for this account."
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.0,
+        "evidence": [
+          "LOG-2101",
+          "HOOK-2101",
+          "USE-2101"
+        ],
+        "summary": "The customer reported that the app feels slow sometimes, but logs and usage data show normal response times and usage well within limits.",
+        "fix": "Ask the customer for specific timestamps, page URLs, or request IDs when they experience slowness.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

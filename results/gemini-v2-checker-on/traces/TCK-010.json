@@ -1,0 +1,101 @@
+{
+  "account": "ACC-010",
+  "ticket": "Your webhooks are not signed correctly, we get nothing in production.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_secret_mismatch",
+        "status": "rejected",
+        "why": "Logs show deliveries are succeeding with 200 OK statuses."
+      },
+      {
+        "cause": "webhook_url_wrong",
+        "status": "confirmed",
+        "why": "Config changes show the webhook URL was changed to a staging URL (staging.juniper.example) by the customer, but the customer complains they get nothing in production."
+      },
+      {
+        "cause": "webhook_disabled",
+        "status": "rejected",
+        "why": "Webhook enabled column is 1 and recent logs show successful delivery."
+      }
+    ],
+    "root_cause": "webhook_url_wrong",
+    "confidence": 0.95,
+    "evidence": [
+      "LOG-1001",
+      "HOOK-1001",
+      "CHG-1001"
+    ],
+    "summary": "The customer's webhook URL was updated to point to a staging environment instead of their production endpoint.",
+    "fix": "Update the webhook URL in ShopSync settings back to the correct production endpoint.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-010"
+      },
+      "result": "{\"id\": \"LOG-1001\", \"time\": \"2026-12-14T09:00:00Z\", \"account\": \"ACC-010\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-1001 ok: 200\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-010'"
+      },
+      "result": "{\"id\": \"HOOK-1001\", \"account_id\": \"ACC-010\", \"url\": \"https://staging.juniper.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, changed_at, field, old_value, new_value, actor FROM config_changes WHERE account_id = 'ACC-010'"
+      },
+      "result": "{\"id\": \"CHG-1001\", \"account_id\": \"ACC-010\", \"changed_at\": \"2026-12-10T16:00:00Z\", \"field\": \"webhook.url\", \"old_value\": \"https://www.juniper.example/shopsync\", \"new_value\": \"https://staging.juniper.example/shopsync\", \"actor\": \"dev@juniper.example\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "rejected",
+            "why": "Logs show deliveries are succeeding with 200 OK statuses."
+          },
+          {
+            "cause": "webhook_url_wrong",
+            "status": "confirmed",
+            "why": "Config changes show the webhook URL was changed to a staging URL (staging.juniper.example) by the customer, but the customer complains they get nothing in production."
+          },
+          {
+            "cause": "webhook_disabled",
+            "status": "rejected",
+            "why": "Webhook enabled column is 1 and recent logs show successful delivery."
+          }
+        ],
+        "root_cause": "webhook_url_wrong",
+        "confidence": 0.95,
+        "evidence": [
+          "LOG-1001",
+          "HOOK-1001",
+          "CHG-1001"
+        ],
+        "summary": "The customer's webhook URL was updated to point to a staging environment instead of their production endpoint.",
+        "fix": "Update the webhook URL in ShopSync settings back to the correct production endpoint.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "account": "ACC-017",
+  "ticket": "Stock for the blue quilt never changes even though sync says success.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "duplicate_sku",
+        "status": "confirmed",
+        "why": "Two different product records (PRD-1701 and PRD-1702) share the same SKU 'QLT-BLUE', causing stock updates to modify the wrong item while reporting success for the SKU.",
+        "case_closed": true
+      },
+      {
+        "cause": "expired_api_key",
+        "status": "rejected",
+        "why": "Logs and sync indicate successful requests, disproving an expired API key."
+      }
+    ],
+    "root_cause": "duplicate_sku",
+    "confidence": 1.0,
+    "evidence": [
+      "PRD-1701",
+      "PRD-1702",
+      "LOG-1701"
+    ],
+    "summary": "The customer has two separate product entries with the exact same SKU. When stock updates run for that SKU, it updates one product while the customer checks the other, making it look like stock never changes.",
+    "fix": "Delete or update the SKU on one of the duplicate product records so each item has a unique SKU.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-017"
+      },
+      "result": "{\"id\": \"LOG-1701\", \"time\": \"2026-12-15T05:00:00Z\", \"account\": \"ACC-017\", \"level\": \"INFO\", \"component\": \"stock-sync\", \"message\": \"sku=QLT-BLUE updated product=PRD-1701 ok\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, sku, title, stock FROM products WHERE account_id='ACC-017' AND sku='QLT-BLUE'"
+      },
+      "result": "{\"id\": \"PRD-1701\", \"account_id\": \"ACC-017\", \"sku\": \"QLT-BLUE\", \"title\": \"Blue quilt (2025)\", \"stock\": 0}\n{\"id\": \"PRD-1702\", \"account_id\": \"ACC-017\", \"sku\": \"QLT-BLUE\", \"title\": \"Blue quilt\", \"stock\": 14}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "duplicate_sku",
+            "status": "confirmed",
+            "why": "Two different product records (PRD-1701 and PRD-1702) share the same SKU 'QLT-BLUE', causing stock updates to modify the wrong item while reporting success for the SKU.",
+            "case_closed": true
+          },
+          {
+            "cause": "expired_api_key",
+            "status": "rejected",
+            "why": "Logs and sync indicate successful requests, disproving an expired API key."
+          }
+        ],
+        "root_cause": "duplicate_sku",
+        "confidence": 1.0,
+        "evidence": [
+          "PRD-1701",
+          "PRD-1702",
+          "LOG-1701"
+        ],
+        "summary": "The customer has two separate product entries with the exact same SKU. When stock updates run for that SKU, it updates one product while the customer checks the other, making it look like stock never changes.",
+        "fix": "Delete or update the SKU on one of the duplicate product records so each item has a unique SKU.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

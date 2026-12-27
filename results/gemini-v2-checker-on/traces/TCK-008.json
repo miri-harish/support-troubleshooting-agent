@@ -1,0 +1,93 @@
+{
+  "account": "ACC-008",
+  "ticket": "Orders fail with an error on your side since last night. Please check the incident page.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "plan_limit_reached",
+        "status": "confirmed",
+        "why": "The logs show orders rejected due to quota check failure starting last night (LOG-801, LOG-802), and the monthly usage table confirms the account has reached exactly 10,000 orders, which is the maximum limit for the growth plan (LIM-2)."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "The customer suspected a platform incident, but the logs specifically point to a quota check failure rather than a system outage."
+      }
+    ],
+    "root_cause": "plan_limit_reached",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-801",
+      "LOG-802",
+      "USE-801",
+      "LIM-2"
+    ],
+    "summary": "The customer's account reached its monthly order quota limit of 10,000 for the growth plan last night, causing incoming orders to be rejected.",
+    "fix": "The customer needs to upgrade their plan to allow more orders per month.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-008"
+      },
+      "result": "{\"id\": \"LOG-801\", \"time\": \"2026-12-14T22:10:00Z\", \"account\": \"ACC-008\", \"level\": \"ERROR\", \"component\": \"order-sync\", \"message\": \"order rejected: quota check failed\"}\n{\"id\": \"LOG-802\", \"time\": \"2026-12-14T22:12:00Z\", \"account\": \"ACC-008\", \"level\": \"ERROR\", \"component\": \"order-sync\", \"message\": \"order rejected: quota check failed\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, month, orders FROM usage_monthly WHERE account_id = 'ACC-008'"
+      },
+      "result": "{\"id\": \"USE-801\", \"account_id\": \"ACC-008\", \"month\": \"2026-12\", \"orders\": 10000}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT plan_limits.id, plan_limits.plan, orders_per_month FROM accounts JOIN plan_limits ON accounts.plan = plan_limits.plan WHERE accounts.id = 'ACC-008'"
+      },
+      "result": "{\"id\": \"LIM-2\", \"plan\": \"growth\", \"orders_per_month\": 10000}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "plan_limit_reached",
+            "status": "confirmed",
+            "why": "The logs show orders rejected due to quota check failure starting last night (LOG-801, LOG-802), and the monthly usage table confirms the account has reached exactly 10,000 orders, which is the maximum limit for the growth plan (LIM-2)."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "The customer suspected a platform incident, but the logs specifically point to a quota check failure rather than a system outage."
+          }
+        ],
+        "root_cause": "plan_limit_reached",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-801",
+          "LOG-802",
+          "USE-801",
+          "LIM-2"
+        ],
+        "summary": "The customer's account reached its monthly order quota limit of 10,000 for the growth plan last night, causing incoming orders to be rejected.",
+        "fix": "The customer needs to upgrade their plan to allow more orders per month.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

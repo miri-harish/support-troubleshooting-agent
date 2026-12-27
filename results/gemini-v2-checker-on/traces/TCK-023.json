@@ -1,0 +1,94 @@
+{
+  "account": "ACC-023",
+  "ticket": "Webhooks failed last month for a day, what was the reason?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "open",
+        "why": "The customer reported a day of webhook failures last month, but we only have logs and current webhook status for today."
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.0,
+    "evidence": [
+      "HOOK-2301"
+    ],
+    "summary": "The customer reported that webhooks failed for a day last month, but current logs only show today's successful delivery and there are no historical logs or incidents recorded for last month.",
+    "fix": "Ask the customer for the exact date, timestamp, and error responses or logs from their endpoint during the failure last month.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 6,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-023"
+      },
+      "result": "{\"id\": \"LOG-2301\", \"time\": \"2026-12-15T08:00:00Z\", \"account\": \"ACC-023\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-2301 ok: 200\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM webhooks WHERE account_id = 'ACC-023'"
+      },
+      "result": "{\"id\": \"HOOK-2301\", \"account_id\": \"ACC-023\", \"url\": \"https://hooks.willow.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM incidents WHERE started_at LIKE '2026-11%' OR ended_at LIKE '2026-11%'"
+      },
+      "result": "0 rows"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, changed_at, field, old_value, new_value FROM config_changes WHERE account_id = 'ACC-023'"
+      },
+      "result": "0 rows"
+    },
+    {
+      "step": 5,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-023",
+        "contains": "webhook"
+      },
+      "result": "{\"id\": \"LOG-2301\", \"time\": \"2026-12-15T08:00:00Z\", \"account\": \"ACC-023\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-2301 ok: 200\"}"
+    },
+    {
+      "step": 6,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "open",
+            "why": "The customer reported a day of webhook failures last month, but we only have logs and current webhook status for today."
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.0,
+        "evidence": [
+          "HOOK-2301"
+        ],
+        "summary": "The customer reported that webhooks failed for a day last month, but current logs only show today's successful delivery and there are no historical logs or incidents recorded for last month.",
+        "fix": "Ask the customer for the exact date, timestamp, and error responses or logs from their endpoint during the failure last month.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

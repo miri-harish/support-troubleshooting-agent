@@ -1,0 +1,87 @@
+{
+  "account": "ACC-003",
+  "ticket": "Reading orders works but we can't update stock. The key must be expired, can you renew it?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "expired_api_key",
+        "status": "rejected",
+        "why": "The key status is active and expires in 2027."
+      },
+      {
+        "cause": "missing_scope",
+        "status": "confirmed",
+        "why": "The API key scopes only have 'orders:read products:read', lacking the scope needed for updating stock."
+      }
+    ],
+    "root_cause": "missing_scope",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-302",
+      "KEY-301"
+    ],
+    "summary": "The customer cannot update stock because their API key is missing the required write scopes.",
+    "fix": "Update the API key to include product write permissions.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-003",
+        "level": "ERROR"
+      },
+      "result": "{\"id\": \"LOG-302\", \"time\": \"2026-12-15T09:01:00Z\", \"account\": \"ACC-003\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"PATCH /v1/products/88 403 forbidden\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, status, expires_at, scopes FROM api_keys WHERE account_id = 'ACC-003'"
+      },
+      "result": "{\"id\": \"KEY-301\", \"account_id\": \"ACC-003\", \"status\": \"active\", \"expires_at\": \"2027-08-01\", \"scopes\": \"orders:read products:read\"}"
+    },
+    {
+      "step": 3,
+      "invalid": "{\"action\": \"final\", \"hypotheses\": [{\"cause\": \"expired_api_key\", \"status\": \"rejected\", \"why\": \"The key status is active and expires in 2027-08-01.\"}, {\"cause\": \"missing_scope\", \"status\": \"confirmed\", \"why\": \"The API key scopes only have 'orders:read products:read', lacking write permissions needed for stock updates (PATCH /v1/products/88).\"}]}, \"root_cause\": \"missing_scope\", \"confidence\": 1.0, \"evidence\": [\"LOG-302\", \"KEY-301\"], \"summary\": \"The customer is unable to update stock because their API",
+      "error": "Extra data: line 1 column 345 (char 344)"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "expired_api_key",
+            "status": "rejected",
+            "why": "The key status is active and expires in 2027."
+          },
+          {
+            "cause": "missing_scope",
+            "status": "confirmed",
+            "why": "The API key scopes only have 'orders:read products:read', lacking the scope needed for updating stock."
+          }
+        ],
+        "root_cause": "missing_scope",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-302",
+          "KEY-301"
+        ],
+        "summary": "The customer cannot update stock because their API key is missing the required write scopes.",
+        "fix": "Update the API key to include product write permissions.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}
