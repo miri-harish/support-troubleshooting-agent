@@ -1,0 +1,107 @@
+{
+  "account": "ACC-026",
+  "ticket": "We rotated the signing secret last week and now webhooks fail. Please reset the secret.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_secret_mismatch",
+        "status": "rejected",
+        "why": "A secret mismatch typically results in a 401 Unauthorized or 400 Bad Request error when verifying the signature, whereas the logs show a 404 Not Found error."
+      },
+      {
+        "cause": "webhook_url_wrong",
+        "status": "confirmed",
+        "why": "The webhook deliveries are failing with a 404 Not Found error (LOG-2602), indicating that the configured webhook URL (HOOK-2601) points to an endpoint that does not exist or was moved on the customer's server."
+      },
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "rejected",
+        "why": "The endpoint responds immediately with a 404 Not Found rather than timing out."
+      }
+    ],
+    "root_cause": "webhook_url_wrong",
+    "confidence": 0.95,
+    "evidence": [
+      "LOG-2602",
+      "HOOK-2601"
+    ],
+    "summary": "The customer claims that rotating the signing secret caused webhooks to fail, but webhook deliveries are actually failing with a 404 Not Found error because the configured webhook URL is incorrect or no longer exists on their server.",
+    "fix": "The customer should update the webhook URL in their account settings to point to the correct, active endpoint on their server.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 5,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-026"
+      },
+      "result": "{\"id\": \"LOG-2601\", \"time\": \"2026-12-12T10:00:00Z\", \"account\": \"ACC-026\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-2601 ok: 200\"}\n{\"id\": \"LOG-2602\", \"time\": \"2026-12-14T16:00:00Z\", \"account\": \"ACC-026\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-2601 failed: 404 not found\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-026'"
+      },
+      "result": "{\"id\": \"HOOK-2601\", \"account_id\": \"ACC-026\", \"url\": \"https://basil.example/api/v1/hooks\", \"enabled\": 1, \"last_status\": \"404\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, changed_at, field, old_value, new_value, actor FROM config_changes WHERE account_id = 'ACC-026'"
+      },
+      "result": "{\"id\": \"CHG-2601\", \"account_id\": \"ACC-026\", \"changed_at\": \"2026-12-08T10:00:00Z\", \"field\": \"webhook.secret\", \"old_value\": \"***1d\", \"new_value\": \"***b2\", \"actor\": \"dev@basil.example\"}"
+    },
+    {
+      "step": 4,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks"
+      },
+      "result": "{\"id\": \"HOOK-101\", \"account_id\": \"ACC-001\", \"url\": \"https://hooks.maple.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-201\", \"account_id\": \"ACC-002\", \"url\": \"https://hooks.birch.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-301\", \"account_id\": \"ACC-003\", \"url\": \"https://hooks.cedar.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-401\", \"account_id\": \"ACC-004\", \"url\": \"https://hooks.dune.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-501\", \"account_id\": \"ACC-005\", \"url\": \"https://hooks.elm.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-601\", \"account_id\": \"ACC-006\", \"url\": \"https://hooks.fern.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-701\", \"account_id\": \"ACC-007\", \"url\": \"https://hooks.grove.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-801\", \"account_id\": \"ACC-008\", \"url\": \"https://hooks.harbor.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-901\", \"account_id\": \"ACC-009\", \"url\": \"https://iris.example/old/shopsync\", \"enabled\": 1, \"last_status\": \"404\"}\n{\"id\": \"HOOK-1001\", \"account_id\": \"ACC-010\", \"url\": \"https://staging.juniper.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-1101\", \"account_id\": \"ACC-011\", \"url\": \"https://api.kelp.example/hooks\", \"enabled\": 1, \"last_status\": \"timeout\"}\n{\"id\": \"HOOK-1201\", \"account_id\": \"ACC-012\", \"url\": \"https://lotus.example/hooks\", \"enabled\": 1, \"last_status\": \"401\"}\n{\"id\": \"HOOK-1301\", \"account_id\": \"ACC-013\", \"url\": \"https://moss.example/hooks\", \"enabled\": 1, \"last_status\": \"400\"}\n{\"id\": \"HOOK-1401\", \"account_id\": \"ACC-014\", \"url\": \"https://nectar.example/hooks\", \"enabled\": 0, \"last_status\": \"200\"}\n{\"id\": \"HOOK-1501\", \"account_id\": \"ACC-015\", \"url\": \"https://hooks.olive.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-1601\", \"account_id\": \"ACC-016\", \"url\": \"https://hooks.pine.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-1701\", \"account_id\": \"ACC-017\", \"url\": \"https://hooks.quartz.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-1801\", \"account_id\": \"ACC-018\", \"url\": \"https://hooks.river.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-1901\", \"account_id\": \"ACC-019\", \"url\": \"https://hooks.sage.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-2001\", \"account_id\": \"ACC-020\", \"url\": \"https://hooks.tulip.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-2101\", \"account_id\": \"ACC-021\", \"url\": \"https://hooks.umber.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-2201\", \"account_id\": \"ACC-022\", \"url\": \"https://hooks.violet.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-2301\", \"account_id\": \"ACC-023\", \"url\": \"https://hooks.willow.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-2401\", \"account_id\": \"ACC-024\", \"url\": \"https://hooks.yarrow.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-2501\", \"account_id\": \"ACC-025\", \"url\": \"https://hooks.aspen.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-2601\", \"account_id\": \"ACC-026\", \"url\": \"https://basil.example/api/v1/hooks\", \"enabled\": 1, \"last_status\": \"404\"}\n{\"id\": \"HOOK-2701\", \"account_id\": \"ACC-027\", \"url\": \"https://hooks.coral.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-2801\", \"account_id\": \"ACC-028\", \"url\": \"https://hooks.daisy.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-2901\", \"account_id\": \"ACC-029\", \"url\": \"https://hooks.ebony.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-3001\", \"account_id\": \"ACC-030\", \"url\": \"https://flint.example/hooks\", \"enabled\": 1, \"last_status\": \"timeout\"}\n{\"id\": \"HOOK-3101\", \"account_id\": \"ACC-031\", \"url\": \"https://hooks.ginger.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-3201\", \"account_id\": \"ACC-032\", \"url\": \"https://hooks.hazel.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-3301\", \"account_id\": \"ACC-033\", \"url\": \"https://ivory.example/hooks\", \"enabled\": 1, \"last_status\": \"500\"}\n{\"id\": \"HOOK-3401\", \"account_id\": \"ACC-034\", \"url\": \"https://hooks.jade.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-3501\", \"account_id\": \"ACC-035\", \"url\": \"https://test.karma.example/hooks\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-3502\", \"account_id\": \"ACC-035\", \"url\": \"https://www.karma.example/hooks\", \"enabled\": 0, \"last_status\": \"200\"}\n{\"id\": \"HOOK-3601\", \"account_id\": \"ACC-036\", \"url\": \"https://hooks.lemon.example/shopsync\", \"enabled\": 1, \"last_status\": \"200\"}"
+    },
+    {
+      "step": 5,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_secret_mismatch",
+            "status": "rejected",
+            "why": "A secret mismatch typically results in a 401 Unauthorized or 400 Bad Request error when verifying the signature, whereas the logs show a 404 Not Found error."
+          },
+          {
+            "cause": "webhook_url_wrong",
+            "status": "confirmed",
+            "why": "The webhook deliveries are failing with a 404 Not Found error (LOG-2602), indicating that the configured webhook URL (HOOK-2601) points to an endpoint that does not exist or was moved on the customer's server."
+          },
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "rejected",
+            "why": "The endpoint responds immediately with a 404 Not Found rather than timing out."
+          }
+        ],
+        "root_cause": "webhook_url_wrong",
+        "confidence": 0.95,
+        "evidence": [
+          "LOG-2602",
+          "HOOK-2601"
+        ],
+        "summary": "The customer claims that rotating the signing secret caused webhooks to fail, but webhook deliveries are actually failing with a 404 Not Found error because the configured webhook URL is incorrect or no longer exists on their server.",
+        "fix": "The customer should update the webhook URL in their account settings to point to the correct, active endpoint on their server.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

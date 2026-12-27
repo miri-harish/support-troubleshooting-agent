@@ -1,0 +1,101 @@
+{
+  "account": "ACC-027",
+  "ticket": "We get 'too many requests' and since then no new orders go through. Raise our request limit please.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "rate_limited",
+        "status": "rejected",
+        "why": "The customer complained about rate limiting, but the log shows a single 429 followed by a successful request on Dec 12, and a 402 error on Dec 14."
+      },
+      {
+        "cause": "plan_limit_reached",
+        "status": "confirmed",
+        "why": "The account is on the starter plan with a monthly order limit of 1000. The usage table shows they have reached exactly 1000 orders for December, and the API returned a 402 error ('order not accepted') on Dec 14 when trying to create more orders."
+      },
+      {
+        "cause": "expired_api_key",
+        "status": "rejected",
+        "why": "API calls succeeded after the initial 429, and the error on Dec 14 was a 402 (payment required/limit reached) rather than an authentication error."
+      }
+    ],
+    "root_cause": "plan_limit_reached",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-2703",
+      "USE-2701",
+      "ACC-027"
+    ],
+    "summary": "The customer believes they are being rate-limited due to a previous '429 too many requests' warning, but the actual cause is that they have reached their monthly order quota of 1,000 orders on the Starter plan. Subsequent order creation requests return a 402 error.",
+    "fix": "Advise the customer that they have reached their monthly order limit of 1,000 for the Starter plan and need to upgrade their plan to process more orders.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-027"
+      },
+      "result": "{\"id\": \"LOG-2701\", \"time\": \"2026-12-12T18:00:00Z\", \"account\": \"ACC-027\", \"level\": \"WARN\", \"component\": \"api\", \"message\": \"POST /v1/orders 429 retry-after=5\"}\n{\"id\": \"LOG-2702\", \"time\": \"2026-12-12T18:00:06Z\", \"account\": \"ACC-027\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201\"}\n{\"id\": \"LOG-2703\", \"time\": \"2026-12-14T09:00:00Z\", \"account\": \"ACC-027\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 402 order not accepted\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM usage_monthly WHERE account_id = 'ACC-027'"
+      },
+      "result": "{\"id\": \"USE-2701\", \"account_id\": \"ACC-027\", \"month\": \"2026-12\", \"orders\": 1000, \"peak_requests_per_minute\": 75}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM plan_limits JOIN accounts ON accounts.plan = plan_limits.plan WHERE accounts.id = 'ACC-027'"
+      },
+      "result": "{\"id\": \"ACC-027\", \"plan\": \"starter\", \"requests_per_minute\": 60, \"orders_per_month\": 1000, \"name\": \"Coral Crafts\", \"timezone\": \"UTC\", \"country\": \"GB\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "rate_limited",
+            "status": "rejected",
+            "why": "The customer complained about rate limiting, but the log shows a single 429 followed by a successful request on Dec 12, and a 402 error on Dec 14."
+          },
+          {
+            "cause": "plan_limit_reached",
+            "status": "confirmed",
+            "why": "The account is on the starter plan with a monthly order limit of 1000. The usage table shows they have reached exactly 1000 orders for December, and the API returned a 402 error ('order not accepted') on Dec 14 when trying to create more orders."
+          },
+          {
+            "cause": "expired_api_key",
+            "status": "rejected",
+            "why": "API calls succeeded after the initial 429, and the error on Dec 14 was a 402 (payment required/limit reached) rather than an authentication error."
+          }
+        ],
+        "root_cause": "plan_limit_reached",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-2703",
+          "USE-2701",
+          "ACC-027"
+        ],
+        "summary": "The customer believes they are being rate-limited due to a previous '429 too many requests' warning, but the actual cause is that they have reached their monthly order quota of 1,000 orders on the Starter plan. Subsequent order creation requests return a 402 error.",
+        "fix": "Advise the customer that they have reached their monthly order limit of 1,000 for the Starter plan and need to upgrade their plan to process more orders.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

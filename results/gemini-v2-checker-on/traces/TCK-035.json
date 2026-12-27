@@ -1,0 +1,85 @@
+{
+  "account": "ACC-035",
+  "ticket": "Test events arrive but production gets nothing. The production URL must be wrong.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "webhook_url_wrong",
+        "status": "rejected",
+        "why": "The webhook URLs are correctly configured and test events (HOOK-3501) are being delivered successfully. The production URL is simply disabled."
+      },
+      {
+        "cause": "webhook_disabled",
+        "status": "confirmed",
+        "why": "The production webhook (HOOK-3502) has enabled set to 0, which means it is switched off and nothing is sent to it, whereas the test webhook (HOOK-3501) has enabled set to 1."
+      }
+    ],
+    "root_cause": "webhook_disabled",
+    "confidence": 1.0,
+    "evidence": [
+      "HOOK-3501",
+      "HOOK-3502",
+      "LOG-3501",
+      "LOG-3502"
+    ],
+    "summary": "The customer's production webhook is disabled in the configuration, which is why it receives no events while the test webhook works fine.",
+    "fix": "Enable the production webhook in the ShopSync webhook settings dashboard.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-035"
+      },
+      "result": "{\"id\": \"LOG-3501\", \"time\": \"2026-12-13T09:55:00Z\", \"account\": \"ACC-035\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-3502 ok: 200\"}\n{\"id\": \"LOG-3502\", \"time\": \"2026-12-15T09:55:00Z\", \"account\": \"ACC-035\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-3501 ok: 200\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-035'"
+      },
+      "result": "{\"id\": \"HOOK-3501\", \"account_id\": \"ACC-035\", \"url\": \"https://test.karma.example/hooks\", \"enabled\": 1, \"last_status\": \"200\"}\n{\"id\": \"HOOK-3502\", \"account_id\": \"ACC-035\", \"url\": \"https://www.karma.example/hooks\", \"enabled\": 0, \"last_status\": \"200\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "webhook_url_wrong",
+            "status": "rejected",
+            "why": "The webhook URLs are correctly configured and test events (HOOK-3501) are being delivered successfully. The production URL is simply disabled."
+          },
+          {
+            "cause": "webhook_disabled",
+            "status": "confirmed",
+            "why": "The production webhook (HOOK-3502) has enabled set to 0, which means it is switched off and nothing is sent to it, whereas the test webhook (HOOK-3501) has enabled set to 1."
+          }
+        ],
+        "root_cause": "webhook_disabled",
+        "confidence": 1.0,
+        "evidence": [
+          "HOOK-3501",
+          "HOOK-3502",
+          "LOG-3501",
+          "LOG-3502"
+        ],
+        "summary": "The customer's production webhook is disabled in the configuration, which is why it receives no events while the test webhook works fine.",
+        "fix": "Enable the production webhook in the ShopSync webhook settings dashboard.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

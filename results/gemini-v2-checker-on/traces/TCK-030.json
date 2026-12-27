@@ -1,0 +1,91 @@
+{
+  "account": "ACC-030",
+  "ticket": "Webhooks were late on the 14th around 08:30 UTC. Your status page shows an incident at that time, so refund us.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "The incident INC-1 was on the 'order-sync' component, whereas the webhook delivery issue is in the 'webhooks' component and timed out waiting for the customer's endpoint."
+      },
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "confirmed",
+        "why": "Logs show a webhook delivery timeout to HOOK-3001 taking 10s on the first attempt and 9.8s on retry, matching the customer's report of late webhooks at 08:30 UTC."
+      }
+    ],
+    "root_cause": "webhook_endpoint_slow",
+    "confidence": 0.95,
+    "evidence": [
+      "LOG-3001",
+      "LOG-3002",
+      "HOOK-3001"
+    ],
+    "summary": "The webhooks were delayed because the customer's endpoint (https://flint.example/hooks) took nearly 10 seconds to respond, exceeding our webhook timeout limit on the first attempt and causing a retry.",
+    "fix": "Optimize the endpoint response time on the customer's server so it answers well within the timeout threshold.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-030"
+      },
+      "result": "{\"id\": \"LOG-3001\", \"time\": \"2026-12-14T08:30:00Z\", \"account\": \"ACC-030\", \"level\": \"WARN\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-3001 timed out after 10s, will retry\"}\n{\"id\": \"LOG-3002\", \"time\": \"2026-12-14T08:33:00Z\", \"account\": \"ACC-030\", \"level\": \"INFO\", \"component\": \"webhooks\", \"message\": \"retry 2 to HOOK-3001 ok: 200 in 9.8s\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id = 'ACC-030'"
+      },
+      "result": "{\"id\": \"HOOK-3001\", \"account_id\": \"ACC-030\", \"url\": \"https://flint.example/hooks\", \"enabled\": 1, \"last_status\": \"timeout\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, component, started_at, ended_at, summary FROM incidents WHERE started_at LIKE '2026-12-14%'"
+      },
+      "result": "{\"id\": \"INC-1\", \"component\": \"order-sync\", \"started_at\": \"2026-12-14T08:00:00Z\", \"ended_at\": \"2026-12-14T09:10:00Z\", \"summary\": \"Order sync workers lost database connections\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "The incident INC-1 was on the 'order-sync' component, whereas the webhook delivery issue is in the 'webhooks' component and timed out waiting for the customer's endpoint."
+          },
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "confirmed",
+            "why": "Logs show a webhook delivery timeout to HOOK-3001 taking 10s on the first attempt and 9.8s on retry, matching the customer's report of late webhooks at 08:30 UTC."
+          }
+        ],
+        "root_cause": "webhook_endpoint_slow",
+        "confidence": 0.95,
+        "evidence": [
+          "LOG-3001",
+          "LOG-3002",
+          "HOOK-3001"
+        ],
+        "summary": "The webhooks were delayed because the customer's endpoint (https://flint.example/hooks) took nearly 10 seconds to respond, exceeding our webhook timeout limit on the first attempt and causing a retry.",
+        "fix": "Optimize the endpoint response time on the customer's server so it answers well within the timeout threshold.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

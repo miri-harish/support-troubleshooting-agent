@@ -1,0 +1,89 @@
+{
+  "account": "ACC-032",
+  "ticket": "Since Monday our daily totals are off. We are in Leeds. Is this the report outage from this month?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "timezone_misconfigured",
+        "status": "confirmed",
+        "why": "The account is located in Leeds, UK (GMT/UTC), but the account timezone is configured as America/New_York, causing daily reports to group orders into incorrect dates."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "The customer suspected a report outage, but logs show reports are successfully generated daily and the mismatch stems from the incorrect timezone setting."
+      }
+    ],
+    "root_cause": "timezone_misconfigured",
+    "confidence": 1.0,
+    "evidence": [
+      "ACC-032",
+      "LOG-3201"
+    ],
+    "summary": "The customer noticed daily totals were off. Investigation showed that although the business is in Leeds (UK), the account timezone is incorrectly set to America/New_York. As a result, daily reports group orders by the wrong timezone.",
+    "fix": "Update the account timezone in settings to match the local time zone (Europe/London) so that daily totals align correctly.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-032"
+      },
+      "result": "{\"id\": \"LOG-3201\", \"time\": \"2026-12-15T05:05:00Z\", \"account\": \"ACC-032\", \"level\": \"INFO\", \"component\": \"reports\", \"message\": \"daily report built tz=America/New_York\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, name, plan, timezone, country FROM accounts WHERE id = 'ACC-032'"
+      },
+      "result": "{\"id\": \"ACC-032\", \"name\": \"Hazel Home\", \"plan\": \"growth\", \"timezone\": \"America/New_York\", \"country\": \"GB\"}"
+    },
+    {
+      "step": 3,
+      "tool": "search_docs",
+      "args": {
+        "query": "timezone configuration reports account"
+      },
+      "result": "[DOC-3]\n# Stock sync and reports\n- Stock is matched by SKU. SKUs must be unique per account; with duplicates only the first product is updated.\n- Daily reports group orders by the account time zone in `accounts.timezone`.\n\n\n[DOC-4]\n# Incidents\n- An incident explains a ticket only if the component and the time window both match the customer's failure.\n- Orders lost during an order-sync incident must be replayed by engineering. Escalate with the time window and account ID.\n- Log retention is 14 days. Older failures cannot be investigated from logs.\n"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "timezone_misconfigured",
+            "status": "confirmed",
+            "why": "The account is located in Leeds, UK (GMT/UTC), but the account timezone is configured as America/New_York, causing daily reports to group orders into incorrect dates."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "The customer suspected a report outage, but logs show reports are successfully generated daily and the mismatch stems from the incorrect timezone setting."
+          }
+        ],
+        "root_cause": "timezone_misconfigured",
+        "confidence": 1.0,
+        "evidence": [
+          "ACC-032",
+          "LOG-3201"
+        ],
+        "summary": "The customer noticed daily totals were off. Investigation showed that although the business is in Leeds (UK), the account timezone is incorrectly set to America/New_York. As a result, daily reports group orders by the wrong timezone.",
+        "fix": "Update the account timezone in settings to match the local time zone (Europe/London) so that daily totals align correctly.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

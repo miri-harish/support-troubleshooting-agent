@@ -1,0 +1,110 @@
+{
+  "account": "ACC-028",
+  "ticket": "Stock updates fail. I see an expired key in our dashboard, so please extend it.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "expired_api_key",
+        "status": "rejected",
+        "why": "The customer claimed the expired key KEY-2801 was the issue, but logs show requests are using active key KEY-2802."
+      },
+      {
+        "cause": "missing_scope",
+        "status": "confirmed",
+        "why": "Log LOG-2801 shows a 403 forbidden error when making a PATCH request to update a product using KEY-2802, and table api_keys confirms KEY-2802 only has 'orders:read orders:write' scopes, lacking the products permission needed for stock updates."
+      },
+      {
+        "cause": "duplicate_sku",
+        "status": "rejected",
+        "why": "Logs show a 403 permission error rather than a SKU conflict or database constraint error."
+      }
+    ],
+    "root_cause": "missing_scope",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-2801",
+      "KEY-2802"
+    ],
+    "summary": "The customer is using an active API key (KEY-2802) that lacks the necessary scope ('products:write') to perform stock updates, resulting in a 403 Forbidden error.",
+    "fix": "Generate a new API key with the required scopes or update the existing key to include product write permissions.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 6,
+  "trace": [
+    {
+      "step": 1,
+      "invalid": "{\"action\": \"tool\", \"tool\": \"search_logs\", \"args\": {\"account\": \"ACC-028\"}}}",
+      "error": "Extra data: line 1 column 74 (char 73)"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {},
+      "result": "ERROR: Toolbox.run_sql() missing 1 required positional argument: 'query'"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, sku, title, stock FROM products WHERE account_id = 'ACC-028'"
+      },
+      "result": "0 rows"
+    },
+    {
+      "step": 4,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-028"
+      },
+      "result": "{\"id\": \"LOG-2801\", \"time\": \"2026-12-15T08:00:00Z\", \"account\": \"ACC-028\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"PATCH /v1/products/12 403 forbidden key=KEY-2802\"}\n{\"id\": \"LOG-2802\", \"time\": \"2026-12-15T08:01:00Z\", \"account\": \"ACC-028\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"GET /v1/orders 200 key=KEY-2802\"}"
+    },
+    {
+      "step": 5,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, status, expires_at, scopes FROM api_keys WHERE account_id = 'ACC-028'"
+      },
+      "result": "{\"id\": \"KEY-2801\", \"account_id\": \"ACC-028\", \"status\": \"expired\", \"expires_at\": \"2026-11-30\", \"scopes\": \"orders:read products:write\"}\n{\"id\": \"KEY-2802\", \"account_id\": \"ACC-028\", \"status\": \"active\", \"expires_at\": \"2027-11-30\", \"scopes\": \"orders:read orders:write\"}"
+    },
+    {
+      "step": 6,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "expired_api_key",
+            "status": "rejected",
+            "why": "The customer claimed the expired key KEY-2801 was the issue, but logs show requests are using active key KEY-2802."
+          },
+          {
+            "cause": "missing_scope",
+            "status": "confirmed",
+            "why": "Log LOG-2801 shows a 403 forbidden error when making a PATCH request to update a product using KEY-2802, and table api_keys confirms KEY-2802 only has 'orders:read orders:write' scopes, lacking the products permission needed for stock updates."
+          },
+          {
+            "cause": "duplicate_sku",
+            "status": "rejected",
+            "why": "Logs show a 403 permission error rather than a SKU conflict or database constraint error."
+          }
+        ],
+        "root_cause": "missing_scope",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-2801",
+          "KEY-2802"
+        ],
+        "summary": "The customer is using an active API key (KEY-2802) that lacks the necessary scope ('products:write') to perform stock updates, resulting in a 403 Forbidden error.",
+        "fix": "Generate a new API key with the required scopes or update the existing key to include product write permissions.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

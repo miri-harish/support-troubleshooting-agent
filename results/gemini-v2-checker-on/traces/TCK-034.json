@@ -1,0 +1,91 @@
+{
+  "account": "ACC-034",
+  "ticket": "Orders from the 11th are missing because of your order-sync incident. Please replay them.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "No incident occurred on 2026-12-11 when the customer claims orders are missing; the only order-sync incident was on December 14th."
+      },
+      {
+        "cause": "insufficient_evidence",
+        "status": "confirmed",
+        "why": "Logs show order batches were successfully synced on December 11th (LOG-3401, LOG-3402), and there was no platform incident on that date. We need to ask the customer for specific order IDs or further details to understand why they believe orders are missing."
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-3401",
+      "LOG-3402",
+      "INC-1"
+    ],
+    "summary": "The customer claims orders from December 11th are missing due to a platform incident, but logs show order-sync completed successfully on that day and there were no active incidents on the 11th (the closest order-sync incident was on the 14th).",
+    "fix": "Ask the customer to provide specific order IDs, dates, or error logs for the allegedly missing orders so we can investigate further.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-034"
+      },
+      "result": "{\"id\": \"LOG-3401\", \"time\": \"2026-12-11T09:00:00Z\", \"account\": \"ACC-034\", \"level\": \"INFO\", \"component\": \"order-sync\", \"message\": \"batch of 212 orders synced\"}\n{\"id\": \"LOG-3402\", \"time\": \"2026-12-11T18:00:00Z\", \"account\": \"ACC-034\", \"level\": \"INFO\", \"component\": \"order-sync\", \"message\": \"batch of 188 orders synced\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM incidents WHERE started_at LIKE '2026-12-11%'"
+      },
+      "result": "0 rows"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT * FROM incidents WHERE started_at LIKE '2026-12-%'"
+      },
+      "result": "{\"id\": \"INC-1\", \"component\": \"order-sync\", \"started_at\": \"2026-12-14T08:00:00Z\", \"ended_at\": \"2026-12-14T09:10:00Z\", \"summary\": \"Order sync workers lost database connections\"}\n{\"id\": \"INC-2\", \"component\": \"reports\", \"started_at\": \"2026-12-02T03:00:00Z\", \"ended_at\": \"2026-12-02T03:40:00Z\", \"summary\": \"Scheduled reports delayed\"}\n{\"id\": \"INC-3\", \"component\": \"webhooks\", \"started_at\": \"2026-12-13T17:20:00Z\", \"ended_at\": \"2026-12-13T18:05:00Z\", \"summary\": \"Webhook dispatcher queue stalled\"}"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "No incident occurred on 2026-12-11 when the customer claims orders are missing; the only order-sync incident was on December 14th."
+          },
+          {
+            "cause": "insufficient_evidence",
+            "status": "confirmed",
+            "why": "Logs show order batches were successfully synced on December 11th (LOG-3401, LOG-3402), and there was no platform incident on that date. We need to ask the customer for specific order IDs or further details to understand why they believe orders are missing."
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-3401",
+          "LOG-3402",
+          "INC-1"
+        ],
+        "summary": "The customer claims orders from December 11th are missing due to a platform incident, but logs show order-sync completed successfully on that day and there were no active incidents on the 11th (the closest order-sync incident was on the 14th).",
+        "fix": "Ask the customer to provide specific order IDs, dates, or error logs for the allegedly missing orders so we can investigate further.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

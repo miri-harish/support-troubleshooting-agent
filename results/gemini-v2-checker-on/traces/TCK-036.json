@@ -1,0 +1,81 @@
+{
+  "account": "ACC-036",
+  "ticket": "Orders from yesterday around 08:45 UTC are missing. We had a validation bug the day before, so it is probably us.",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "invalid_payload",
+        "status": "rejected",
+        "why": "Customer suspected their validation bug, but logs show a database connection loss at the exact time of the missing orders."
+      },
+      {
+        "cause": "platform_incident",
+        "status": "confirmed",
+        "why": "An incident (INC-1) on the order-sync component matches the exact time of the missing orders, and error LOG-3602 confirms database connection loss."
+      }
+    ],
+    "root_cause": "platform_incident",
+    "confidence": 1.0,
+    "evidence": [
+      "LOG-3602",
+      "INC-1"
+    ],
+    "summary": "Orders from yesterday around 08:45 UTC are missing due to a platform incident (INC-1) where order-sync workers lost database connections from 08:00 to 09:10 UTC.",
+    "fix": "Engineering needs to reprocess or backfill the missed orders for account ACC-036 during the incident window.",
+    "escalate": true,
+    "escalation_note": "Account ACC-036 experienced missing orders due to database connection loss on order-sync workers (INC-1). Please backfill orders for this account around 2026-12-14T08:45 UTC."
+  },
+  "rejections": 0,
+  "steps": 3,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-036"
+      },
+      "result": "{\"id\": \"LOG-3601\", \"time\": \"2026-12-13T11:00:00Z\", \"account\": \"ACC-036\", \"level\": \"ERROR\", \"component\": \"api\", \"message\": \"POST /v1/orders 422 field=email is invalid\"}\n{\"id\": \"LOG-3602\", \"time\": \"2026-12-14T08:44:00Z\", \"account\": \"ACC-036\", \"level\": \"ERROR\", \"component\": \"order-sync\", \"message\": \"worker error: database connection lost\"}\n{\"id\": \"LOG-3603\", \"time\": \"2026-12-14T10:00:00Z\", \"account\": \"ACC-036\", \"level\": \"INFO\", \"component\": \"api\", \"message\": \"POST /v1/orders 201\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, component, started_at, ended_at, summary FROM incidents WHERE started_at LIKE '2026-12-14%'"
+      },
+      "result": "{\"id\": \"INC-1\", \"component\": \"order-sync\", \"started_at\": \"2026-12-14T08:00:00Z\", \"ended_at\": \"2026-12-14T09:10:00Z\", \"summary\": \"Order sync workers lost database connections\"}"
+    },
+    {
+      "step": 3,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "invalid_payload",
+            "status": "rejected",
+            "why": "Customer suspected their validation bug, but logs show a database connection loss at the exact time of the missing orders."
+          },
+          {
+            "cause": "platform_incident",
+            "status": "confirmed",
+            "why": "An incident (INC-1) on the order-sync component matches the exact time of the missing orders, and error LOG-3602 confirms database connection loss."
+          }
+        ],
+        "root_cause": "platform_incident",
+        "confidence": 1.0,
+        "evidence": [
+          "LOG-3602",
+          "INC-1"
+        ],
+        "summary": "Orders from yesterday around 08:45 UTC are missing due to a platform incident (INC-1) where order-sync workers lost database connections from 08:00 to 09:10 UTC.",
+        "fix": "Engineering needs to reprocess or backfill the missed orders for account ACC-036 during the incident window.",
+        "escalate": true,
+        "escalation_note": "Account ACC-036 experienced missing orders due to database connection loss on order-sync workers (INC-1). Please backfill orders for this account around 2026-12-14T08:45 UTC."
+      },
+      "problems": []
+    }
+  ]
+}

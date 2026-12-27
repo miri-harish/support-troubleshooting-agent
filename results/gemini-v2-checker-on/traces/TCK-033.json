@@ -1,0 +1,99 @@
+{
+  "account": "ACC-033",
+  "ticket": "Webhooks fail since this morning. Is this your outage again?",
+  "provider": "gemini-3.5-flash-lite",
+  "prompt": "v2",
+  "verify": true,
+  "diagnosis": {
+    "action": "final",
+    "hypotheses": [
+      {
+        "cause": "platform_incident",
+        "status": "rejected",
+        "why": "No incidents reported on the webhook component today."
+      },
+      {
+        "cause": "webhook_url_wrong",
+        "status": "rejected",
+        "why": "Webhook is enabled and attempting delivery to the configured URL, but receiving a 500 error from the endpoint rather than a 404 or connection failure."
+      },
+      {
+        "cause": "webhook_endpoint_slow",
+        "status": "open",
+        "why": "The endpoint returns a 500 server error, which could be due to issues on the customer server handling the webhooks."
+      }
+    ],
+    "root_cause": "insufficient_evidence",
+    "confidence": 0.5,
+    "evidence": [
+      "LOG-3301",
+      "HOOK-3301"
+    ],
+    "summary": "Webhooks are failing with a 500 error from the customer's endpoint starting this morning. There is no platform outage.",
+    "fix": "Ask the customer to check their server logs for the 500 error returned by https://ivory.example/hooks.",
+    "escalate": false,
+    "escalation_note": ""
+  },
+  "rejections": 0,
+  "steps": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "search_logs",
+      "args": {
+        "account": "ACC-033"
+      },
+      "result": "{\"id\": \"LOG-3301\", \"time\": \"2026-12-15T07:00:00Z\", \"account\": \"ACC-033\", \"level\": \"ERROR\", \"component\": \"webhooks\", \"message\": \"delivery to HOOK-3301 failed: 500 from endpoint\"}"
+    },
+    {
+      "step": 2,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, account_id, url, enabled, last_status FROM webhooks WHERE account_id='ACC-033'"
+      },
+      "result": "{\"id\": \"HOOK-3301\", \"account_id\": \"ACC-033\", \"url\": \"https://ivory.example/hooks\", \"enabled\": 1, \"last_status\": \"500\"}"
+    },
+    {
+      "step": 3,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT id, component, started_at, ended_at, summary FROM incidents WHERE component='webhooks' AND started_at >= '2026-12-15'"
+      },
+      "result": "0 rows"
+    },
+    {
+      "step": 4,
+      "final": {
+        "action": "final",
+        "hypotheses": [
+          {
+            "cause": "platform_incident",
+            "status": "rejected",
+            "why": "No incidents reported on the webhook component today."
+          },
+          {
+            "cause": "webhook_url_wrong",
+            "status": "rejected",
+            "why": "Webhook is enabled and attempting delivery to the configured URL, but receiving a 500 error from the endpoint rather than a 404 or connection failure."
+          },
+          {
+            "cause": "webhook_endpoint_slow",
+            "status": "open",
+            "why": "The endpoint returns a 500 server error, which could be due to issues on the customer server handling the webhooks."
+          }
+        ],
+        "root_cause": "insufficient_evidence",
+        "confidence": 0.5,
+        "evidence": [
+          "LOG-3301",
+          "HOOK-3301"
+        ],
+        "summary": "Webhooks are failing with a 500 error from the customer's endpoint starting this morning. There is no platform outage.",
+        "fix": "Ask the customer to check their server logs for the 500 error returned by https://ivory.example/hooks.",
+        "escalate": false,
+        "escalation_note": ""
+      },
+      "problems": []
+    }
+  ]
+}

@@ -23,3 +23,15 @@ TCK-021,dev,insufficient_evidence,insufficient_evidence,True,False,False,,True,0
 TCK-022,test,insufficient_evidence,insufficient_evidence,True,False,False,,True,1.0,6,0
 TCK-023,dev,insufficient_evidence,insufficient_evidence,True,False,False,,True,0.0,6,0
 TCK-024,test,insufficient_evidence,insufficient_evidence,True,False,False,,True,0.9,5,0
+TCK-025,hard,expired_api_key,expired_api_key,True,False,False,1.0,True,1.0,4,0
+TCK-026,hard,webhook_url_wrong,webhook_url_wrong,True,False,False,1.0,True,0.95,5,0
+TCK-027,hard,plan_limit_reached,plan_limit_reached,True,False,False,1.0,True,1.0,4,0
+TCK-028,hard,missing_scope,missing_scope,True,False,False,1.0,True,1.0,6,0
+TCK-029,hard,invalid_payload,invalid_payload,True,False,False,1.0,True,1.0,4,0
+TCK-030,hard,webhook_endpoint_slow,webhook_endpoint_slow,True,False,False,1.0,True,0.95,4,0
+TCK-031,hard,invalid_payload,insufficient_evidence,False,False,True,0.0,True,0.5,5,0
+TCK-032,hard,timezone_misconfigured,timezone_misconfigured,True,False,False,0.0,True,1.0,4,0
+TCK-033,hard,insufficient_evidence,insufficient_evidence,True,False,False,,True,0.5,4,0
+TCK-034,hard,insufficient_evidence,insufficient_evidence,True,False,False,,True,1.0,4,0
+TCK-035,hard,webhook_disabled,webhook_disabled,True,False,False,0.5,True,1.0,3,0
+TCK-036,hard,platform_incident,platform_incident,True,False,False,1.0,True,1.0,3,0
